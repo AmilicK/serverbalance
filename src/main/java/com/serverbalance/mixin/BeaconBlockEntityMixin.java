@@ -2,6 +2,7 @@ package com.serverbalance.mixin;
 
 import com.serverbalance.BalanceConfig;
 import com.serverbalance.beacon.BeaconPotionAccess;
+import com.serverbalance.beacon.BeaconPotionUtil;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -90,7 +91,8 @@ public abstract class BeaconBlockEntityMixin implements BeaconPotionAccess {
         if (!BalanceConfig.bool("beacon", "enabled")) {
             return false;
         }
-        if (potion.isEmpty() || !potion.is(Items.POTION)) {
+        // Единый фильтр: только питьевые зелья без Instant Damage (покрывает воронку и прочие серверные пути).
+        if (!BeaconPotionUtil.isPotion(potion)) {
             return false;
         }
         this.serverbalance$potionSource = potion.copyWithCount(1);
