@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "minecraft:potion"
+  },
+  "reagent": {
+    "item": "minecraft:ender_pearl"
+  },
+  "output": {
+    "id": "minecraft:potion",
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:awkward",
+        "custom_effects": [
+          {
+            "id": "serverbalance:anti_teleport",
+            "duration": 6000,
+            "amplifier": 0
+          }
+        ]
+      }
+    }
+  }
+}

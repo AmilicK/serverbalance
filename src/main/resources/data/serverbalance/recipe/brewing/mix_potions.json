@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "minecraft:potion"
+  },
+  "reagent": {
+    "item": "minecraft:potion"
+  },
+  "output": {
+    "id": "minecraft:potion"
+  }
+}

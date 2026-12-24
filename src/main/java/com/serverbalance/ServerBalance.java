@@ -1,0 +1,179 @@
+package com.serverbalance;
+
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import java.util.UUID;
+import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.equipment.Equippable;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import com.serverbalance.beacon.BeaconPotionAccess;
+import com.serverbalance.beacon.BeaconPotionItemHandler;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.slf4j.Logger;
+
+@Mod(ServerBalance.MODID)
+public class ServerBalance {
+    public static final String MODID = "serverbalance";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
+
+    public static final DeferredItem<Item> ALCHEMIST_BELT = ITEMS.registerItem("alchemist_belt", Item::new,
+            props -> props.stacksTo(1).rarity(Rarity.UNCOMMON)
+                    .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.LEGS)
+                            .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
+                            .setDamageOnHurt(false)
+                            .build()));
+
+    public static final DeferredItem<Item> FIRE_OIL = ITEMS.registerItem("fire_oil", Item::new,
+            props -> props.stacksTo(16));
+    public static final DeferredItem<Item> VENOM_OIL = ITEMS.registerItem("venom_oil", Item::new,
+            props -> props.stacksTo(16));
+    public static final DeferredItem<Item> FROST_OIL = ITEMS.registerItem("frost_oil", Item::new,
+            props -> props.stacksTo(16));
+
+    public static final DeferredHolder<MobEffect, MobEffect> ANTI_TELEPORT = EFFECTS.register("anti_teleport",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8A5CFF) {});
+    public static final DeferredHolder<MobEffect, MobEffect> ANTI_WITHER = EFFECTS.register("anti_wither",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xE8D36A) {});
+    public static final DeferredHolder<MobEffect, MobEffect> MENDING = EFFECTS.register("mending",
+            () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x7ED27E) {});
+    /** Visibility of the alchemy toxicity level (amplifier = level - 1, max 99 => 100 levels). */
+    public static final DeferredHolder<MobEffect, MobEffect> TOXICITY_EFFECT = EFFECTS.register("toxicity",
+            () -> new MobEffect(MobEffectCategory.HARMFUL, 0x6AAA48) {});
+    /** Totem sickness: shown while the totem is on cooldown (icon: totem with red eyes). */
+    public static final DeferredHolder<MobEffect, MobEffect> TOTEM_SICKNESS = EFFECTS.register("totem_sickness",
+            () -> new MobEffect(MobEffectCategory.HARMFUL, 0xD72323) {});
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> TOTEM_READY_AT = ATTACHMENTS.register(
+            "totem_ready_at",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("value")).copyOnDeath().build());
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> LAST_SLEEP_AT = ATTACHMENTS.register(
+            "last_sleep_at",
+            () -> AttachmentType.builder(() -> Long.MIN_VALUE).serialize(Codec.LONG.fieldOf("value")).copyOnDeath().build());
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Double>> TOXICITY = ATTACHMENTS.register(
+            "toxicity",
+            () -> AttachmentType.builder(() -> 0.0).serialize(Codec.DOUBLE.fieldOf("value")).copyOnDeath().build());
+
+    /** Keys used inside the vanilla minecraft:custom_data component. */
+    public static final String TAG_UPGRADED_SHIELD = "serverbalance_upgraded_shield";
+    public static final String TAG_OIL_CHARGES = "serverbalance_oil_charges";
+    public static final String TAG_OIL_TYPE = "serverbalance_oil_type";
+
+    public ServerBalance(IEventBus modBus, ModContainer container) {
+        ITEMS.register(modBus);
+        modBus.addListener(this::registerCapabilities);
+        EFFECTS.register(modBus);
+        ATTACHMENTS.register(modBus);
+
+        NeoForge.EVENT_BUS.register(new BalanceCommands());
+        NeoForge.EVENT_BUS.register(new CombatEvents());
+        NeoForge.EVENT_BUS.register(new SleepEvents());
+        NeoForge.EVENT_BUS.register(new ElytraEvents());
+        NeoForge.EVENT_BUS.register(new AlchemyEvents());
+        NeoForge.EVENT_BUS.register(new BossEvents());
+        NeoForge.EVENT_BUS.register(new NetherEvents());
+        NeoForge.EVENT_BUS.register(new MendingEvents());
+        NeoForge.EVENT_BUS.register(new DropsEvents());
+        NeoForge.EVENT_BUS.register(this);
+        // Beacon potion HUD is drawn client-side only. The guard keeps BeaconHudRenderer
+        // (and the client classes it references) from ever loading on a dedicated server.
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            NeoForge.EVENT_BUS.register(new BeaconHudRenderer());
+        }
+    }
+
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Item.BLOCK, BlockEntityTypes.BEACON, (beacon, side) ->
+                beacon instanceof BeaconPotionAccess access ? new BeaconPotionItemHandler(access) : null);
+    }
+
+    @SubscribeEvent
+    public void onServerAboutToStart(ServerAboutToStartEvent event) {
+        BalanceConfig.load(event.getServer());
+        LOGGER.info("Server Balance config loaded from {}", event.getServer().getWorldPath(
+                net.minecraft.world.level.storage.LevelResource.ROOT).resolve("serverbalance.json"));
+    }
+
+    @SubscribeEvent
+    public void onServerStarted(ServerStartedEvent event) {
+        BalanceConfig.ensureLoaded(event.getServer());
+        long recipes = event.getServer().getRecipeManager().getRecipes().stream()
+                .filter(holder -> holder.id().identifier().getNamespace().equals(MODID))
+                .count();
+        LOGGER.info("Server Balance active: {} modules, {} recipes", BalanceConfig.modules().size(), recipes);
+    }
+
+    @SubscribeEvent
+    public void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        PlayerState.remove(event.getEntity());
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Helpers for vanilla custom_data based markers (no custom component registry needed)
+    // ---------------------------------------------------------------------------------------------
+
+    public static CompoundTag customTag(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null ? new CompoundTag() : data.copyTag();
+    }
+
+    public static boolean hasCustomFlag(ItemStack stack, String key) {
+        return stack.get(DataComponents.CUSTOM_DATA) != null && customTag(stack).getBooleanOr(key, false);
+    }
+
+    public static void setCustomFlag(ItemStack stack, String key, boolean value) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean(key, value));
+    }
+
+    public static final class PlayerState {
+        public long shieldRaiseTick = -1L;
+        public boolean shieldUsing;
+        public boolean pendingTotemDeath;
+        public int elytraFlightTicks;
+        public int elytraRainTicks;
+        public boolean wasGliding;
+        public int netherTicks;
+        public boolean pendingXpRepair;
+
+        private static final java.util.Map<UUID, PlayerState> STATES = new java.util.HashMap<>();
+
+        public static PlayerState of(net.minecraft.world.entity.player.Player player) {
+            return STATES.computeIfAbsent(player.getUUID(), id -> new PlayerState());
+        }
+
+        public static void remove(net.minecraft.world.entity.player.Player player) {
+            STATES.remove(player.getUUID());
+        }
+    }
+}

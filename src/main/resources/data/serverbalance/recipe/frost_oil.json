@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:honey_bottle",
+    "minecraft:snowball",
+    "minecraft:packed_ice"
+  ],
+  "result": {
+    "id": "serverbalance:frost_oil"
+  }
+}

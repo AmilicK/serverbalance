@@ -1,0 +1,12 @@
+{
+  "item.serverbalance.alchemist_belt": "Пояс алхимика",
+  "item.serverbalance.fire_oil": "Огненное масло",
+  "item.serverbalance.venom_oil": "Ядовитое масло",
+  "item.serverbalance.frost_oil": "Морозное масло",
+  "effect.serverbalance.anti_teleport": "Анти-телепорт",
+  "effect.serverbalance.anti_wither": "Анти-увядание",
+  "item.minecraft.potion.effect.mixed": "Смешанное зелье",
+  "item.minecraft.potion.effect.special": "Особое зелье",
+  "effect.serverbalance.mending": "Починка",
+  "item.minecraft.potion.effect.mending": "Зелье починки"
+}

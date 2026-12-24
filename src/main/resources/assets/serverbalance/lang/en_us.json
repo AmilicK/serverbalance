@@ -1,0 +1,12 @@
+{
+  "item.serverbalance.alchemist_belt": "Alchemist's Belt",
+  "item.serverbalance.fire_oil": "Fire Oil",
+  "item.serverbalance.venom_oil": "Venom Oil",
+  "item.serverbalance.frost_oil": "Frost Oil",
+  "effect.serverbalance.anti_teleport": "Anti-Teleport",
+  "effect.serverbalance.anti_wither": "Anti-Wither",
+  "item.minecraft.potion.effect.mixed": "Mixed Potion",
+  "item.minecraft.potion.effect.special": "Special Potion",
+  "effect.serverbalance.mending": "Mending",
+  "item.minecraft.potion.effect.mending": "Mending Potion"
+}

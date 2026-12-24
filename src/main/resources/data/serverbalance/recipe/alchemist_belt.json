@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:leather",
+    "minecraft:gold_ingot",
+    "minecraft:brewing_stand"
+  ],
+  "result": {
+    "id": "serverbalance:alchemist_belt"
+  }
+}
