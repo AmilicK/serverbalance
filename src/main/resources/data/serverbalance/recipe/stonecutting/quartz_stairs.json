@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": [
+    "minecraft:chiseled_quartz_block",
+    "minecraft:quartz_block",
+    "minecraft:quartz_pillar"
+  ],
+  "result": {
+    "id": "minecraft:quartz_stairs"
+  }
+}

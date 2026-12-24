@@ -8,5 +8,6 @@
   "item.minecraft.potion.effect.mixed": "Mixed Potion",
   "item.minecraft.potion.effect.special": "Special Potion",
   "effect.serverbalance.mending": "Mending",
-  "item.minecraft.potion.effect.mending": "Mending Potion"
+  "item.minecraft.potion.effect.mending": "Mending Potion",
+  "block.minecraft.stonecutter": "Stationary Saw"
 }

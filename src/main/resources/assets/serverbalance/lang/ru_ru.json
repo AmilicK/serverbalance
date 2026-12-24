@@ -8,5 +8,6 @@
   "item.minecraft.potion.effect.mixed": "Смешанное зелье",
   "item.minecraft.potion.effect.special": "Особое зелье",
   "effect.serverbalance.mending": "Починка",
-  "item.minecraft.potion.effect.mending": "Зелье починки"
+  "item.minecraft.potion.effect.mending": "Зелье починки",
+  "block.minecraft.stonecutter": "Стационарная пила"
 }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": [
+    "minecraft:sandstone",
+    "minecraft:chiseled_sandstone",
+    "minecraft:cut_sandstone"
+  ],
+  "result": {
+    "id": "minecraft:sandstone_stairs"
+  }
+}

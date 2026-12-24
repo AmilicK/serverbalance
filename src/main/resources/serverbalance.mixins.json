@@ -6,7 +6,8 @@
   "mixins": [
     "BeaconBlockEntityMixin",
     "BeaconMenuMixin",
-    "BlockEntityMixin"
+    "BlockEntityMixin",
+    "RecipeMapMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessor",
