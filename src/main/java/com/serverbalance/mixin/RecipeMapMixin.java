@@ -73,6 +73,7 @@ public abstract class RecipeMapMixin {
     "minecraft:cinnabar_stairs",
     "minecraft:cobbled_deepslate_stairs",
     "minecraft:cobblestone_stairs",
+    "minecraft:composter",
     "minecraft:crimson_button",
     "minecraft:crimson_door",
     "minecraft:crimson_fence",

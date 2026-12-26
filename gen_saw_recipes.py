@@ -129,6 +129,15 @@ def main():
         banned.append((key_id, rid))  # альтернатива на камнерезе создана
         generated.append((key_id, rid, count, json.dumps(ing, ensure_ascii=False)))
 
+    # Компостер: только на пиле — из 1 блока любых досок (тег #minecraft:planks).
+    composter_json = {'type': 'minecraft:stonecutting', 'ingredient': '#minecraft:planks',
+                      'result': {'id': 'minecraft:composter'}}
+    with open(os.path.join(OUT, 'composter.json'), 'w', encoding='utf-8') as fh:
+        json.dump(composter_json, fh, indent=2, ensure_ascii=False)
+        fh.write('\n')
+    banned.append(('composter', 'minecraft:composter'))
+    generated.append(('composter', 'minecraft:composter', 1, '#minecraft:planks'))
+
     print('=== BANNED FROM CRAFTING TABLE (%d) ===' % len(banned))
     for k, r in banned:
         print('  -', k)
