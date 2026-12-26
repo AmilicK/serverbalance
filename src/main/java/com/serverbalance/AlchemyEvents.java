@@ -42,12 +42,8 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Potion toxicity, alchemist belt, potion mixing, weapon oils, cauldron AoE and special effects. */
+/** Potion toxicity, alchemist belt, potion mixing, cauldron AoE and special effects. */
 public class AlchemyEvents {
-
-    public static final String OIL_FIRE = "fire";
-    public static final String OIL_VENOM = "venom";
-    public static final String OIL_FROST = "frost";
 
     // ---------------------------------------------------------------------------------------------
     // Helpers
@@ -352,102 +348,6 @@ public class AlchemyEvents {
             duration = Math.max(a.getDuration(), b.getDuration());
         }
         return new MobEffectInstance(a.getEffect(), duration, amp, a.isAmbient() && b.isAmbient(), true, true);
-    }
-
-    // ---------------------------------------------------------------------------------------------
-    // Weapon oils
-    // ---------------------------------------------------------------------------------------------
-
-    /** Weapon in main hand + oil in off-hand -> right click in air to coat the weapon. */
-    @SubscribeEvent
-    public void onOilApply(PlayerInteractEvent.RightClickItem event) {
-        if (!BalanceConfig.bool("alchemy", "enabled") || !BalanceConfig.bool("alchemy", "oils_enabled")
-                || event.getEntity().level().isClientSide() || !(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        if (event.getHand() != InteractionHand.MAIN_HAND) {
-            return;
-        }
-        ItemStack weapon = player.getMainHandItem();
-        ItemStack oil = player.getOffhandItem();
-        if (!isWeapon(weapon)) {
-            return;
-        }
-        String type = oilType(oil);
-        if (type == null) {
-            return;
-        }
-        int charges = BalanceConfig.integer("alchemy", "oil_charges");
-        CustomData.update(DataComponents.CUSTOM_DATA, weapon, tag -> {
-            tag.putString(ServerBalance.TAG_OIL_TYPE, type);
-            tag.putInt(ServerBalance.TAG_OIL_CHARGES, charges);
-        });
-        oil.shrink(1);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 1.0F, 1.0F);
-        player.sendOverlayMessage(Component.literal("Оружие покрыто маслом (" + charges + ")")
-                .withStyle(ChatFormatting.GOLD));
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.SUCCESS);
-    }
-
-    private static String oilType(ItemStack stack) {
-        if (stack.is(ServerBalance.FIRE_OIL.get())) {
-            return OIL_FIRE;
-        }
-        if (stack.is(ServerBalance.VENOM_OIL.get())) {
-            return OIL_VENOM;
-        }
-        if (stack.is(ServerBalance.FROST_OIL.get())) {
-            return OIL_FROST;
-        }
-        return null;
-    }
-
-    @SubscribeEvent
-    public void onAttack(AttackEntityEvent event) {
-        if (!BalanceConfig.bool("alchemy", "enabled") || !BalanceConfig.bool("alchemy", "oils_enabled")
-                || event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        ItemStack weapon = player.getMainHandItem();
-        if (!isWeapon(weapon) || !(event.getTarget() instanceof LivingEntity target)) {
-            return;
-        }
-        var tag = ServerBalance.customTag(weapon);
-        int charges = tag.getIntOr(ServerBalance.TAG_OIL_CHARGES, 0);
-        String type = tag.getStringOr(ServerBalance.TAG_OIL_TYPE, "");
-        if (charges <= 0 || type.isEmpty()) {
-            return;
-        }
-        switch (type) {
-            case OIL_FIRE -> target.igniteForSeconds(BalanceConfig.integer("alchemy", "oil_fire_seconds"));
-            case OIL_VENOM -> {
-                int ticks = BalanceConfig.integer("alchemy", "oil_poison_ticks");
-                if (ticks > 0) {
-                    target.addEffect(new MobEffectInstance(MobEffects.POISON, ticks, 0));
-                }
-            }
-            case OIL_FROST -> {
-                int ticks = BalanceConfig.integer("alchemy", "oil_frost_ticks");
-                if (ticks > 0) {
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 1));
-                }
-            }
-            default -> {
-                return;
-            }
-        }
-        charges--;
-        int remaining = charges;
-        CustomData.update(DataComponents.CUSTOM_DATA, weapon, t -> {
-            if (remaining <= 0) {
-                t.remove(ServerBalance.TAG_OIL_CHARGES);
-                t.remove(ServerBalance.TAG_OIL_TYPE);
-            } else {
-                t.putInt(ServerBalance.TAG_OIL_CHARGES, remaining);
-            }
-        });
     }
 
     // ---------------------------------------------------------------------------------------------

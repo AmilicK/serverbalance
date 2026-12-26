@@ -2,6 +2,7 @@ package com.serverbalance;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
@@ -26,6 +27,7 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import com.serverbalance.beacon.BeaconPotionAccess;
 import com.serverbalance.beacon.BeaconPotionItemHandler;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -47,6 +49,10 @@ public class ServerBalance {
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
+    public static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES =
+            DeferredRegister.create(Registries.FEATURE_TYPE, MODID);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<? extends Feature>> LIMINAL_DECOR =
+            FEATURE_TYPES.register("liminal_decor", () -> LiminalDecorFeature.CODEC);
 
     public static final DeferredItem<Item> ALCHEMIST_BELT = ITEMS.registerItem("alchemist_belt", Item::new,
             props -> props.stacksTo(1).rarity(Rarity.UNCOMMON)
@@ -54,13 +60,6 @@ public class ServerBalance {
                             .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                             .setDamageOnHurt(false)
                             .build()));
-
-    public static final DeferredItem<Item> FIRE_OIL = ITEMS.registerItem("fire_oil", Item::new,
-            props -> props.stacksTo(16));
-    public static final DeferredItem<Item> VENOM_OIL = ITEMS.registerItem("venom_oil", Item::new,
-            props -> props.stacksTo(16));
-    public static final DeferredItem<Item> FROST_OIL = ITEMS.registerItem("frost_oil", Item::new,
-            props -> props.stacksTo(16));
 
     public static final DeferredHolder<MobEffect, MobEffect> ANTI_TELEPORT = EFFECTS.register("anti_teleport",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8A5CFF) {});
@@ -74,6 +73,9 @@ public class ServerBalance {
     /** Totem sickness: shown while the totem is on cooldown (icon: totem with red eyes). */
     public static final DeferredHolder<MobEffect, MobEffect> TOTEM_SICKNESS = EFFECTS.register("totem_sickness",
             () -> new MobEffect(MobEffectCategory.HARMFUL, 0xD72323) {});
+    /** Скрытый эффект-маркер галлюцинации: клиент по нему рисует оверлей (иконка отключена). */
+    public static final DeferredHolder<MobEffect, MobEffect> HALLUCINATION = EFFECTS.register("hallucination",
+            () -> new MobEffect(MobEffectCategory.HARMFUL, 0x8A2BE2) {});
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> TOTEM_READY_AT = ATTACHMENTS.register(
             "totem_ready_at",
@@ -87,14 +89,13 @@ public class ServerBalance {
 
     /** Keys used inside the vanilla minecraft:custom_data component. */
     public static final String TAG_UPGRADED_SHIELD = "serverbalance_upgraded_shield";
-    public static final String TAG_OIL_CHARGES = "serverbalance_oil_charges";
-    public static final String TAG_OIL_TYPE = "serverbalance_oil_type";
 
     public ServerBalance(IEventBus modBus, ModContainer container) {
         ITEMS.register(modBus);
         modBus.addListener(this::registerCapabilities);
         EFFECTS.register(modBus);
         ATTACHMENTS.register(modBus);
+        FEATURE_TYPES.register(modBus);
 
         NeoForge.EVENT_BUS.register(new BalanceCommands());
         NeoForge.EVENT_BUS.register(new CombatEvents());
@@ -103,6 +104,7 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new AlchemyEvents());
         NeoForge.EVENT_BUS.register(new BossEvents());
         NeoForge.EVENT_BUS.register(new NetherEvents());
+        NeoForge.EVENT_BUS.register(new HallucinationEvents());
         NeoForge.EVENT_BUS.register(new MendingEvents());
         NeoForge.EVENT_BUS.register(new DropsEvents());
         NeoForge.EVENT_BUS.register(this);
@@ -110,6 +112,7 @@ public class ServerBalance {
         // (and the client classes it references) from ever loading on a dedicated server.
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             NeoForge.EVENT_BUS.register(new BeaconHudRenderer());
+            NeoForge.EVENT_BUS.register(new HallucinationOverlay());
         }
     }
 

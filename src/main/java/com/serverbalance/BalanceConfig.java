@@ -218,11 +218,6 @@ public final class BalanceConfig {
         bool(alchemy, "belt_quick_slot", true, "Shift+ПКМ пустой рукой — мгновенно выпить зелье из левой руки");
         bool(alchemy, "mixing_enabled", true, "Скрещивание двух зелий в варочной стойке");
         integer(alchemy, "max_mixed_effects", 6, 1, 16, "Максимум эффектов в смешанном зелье");
-        bool(alchemy, "oils_enabled", true, "Масла на оружие");
-        integer(alchemy, "oil_charges", 8, 1, 64, "Зарядов масла на одно применение");
-        integer(alchemy, "oil_fire_seconds", 4, 0, 60, "Секунды горения от огненного масла");
-        integer(alchemy, "oil_poison_ticks", 100, 0, 1200, "Длительность яда от ядовитого масла");
-        integer(alchemy, "oil_frost_ticks", 100, 0, 1200, "Длительность замедления от морозного масла");
         bool(alchemy, "cauldron_enabled", true, "Котлы с AoE");
         dbl(alchemy, "cauldron_radius", 5.0, 0.5, 32.0, "Радиус взрыва зелья из котла");
         dbl(alchemy, "cauldron_duration_scale", 1.0, 0.05, 10.0, "Множитель длительности эффектов из котла");
@@ -275,6 +270,17 @@ public final class BalanceConfig {
         integer(nether, "clamp_hp", 1, 0, 20, "HP, до которого ограничивается игрок на высоте (0 = не ограничивать)");
         dbl(nether, "damage_per_second", 0.0, 0.0, 20.0, "Урон в секунду на высоте (0 = без урона, по умолчанию)");
         integer(nether, "effect_refresh_ticks", 40, 20, 200, "Длительность обновления эффектов в тиках");
+
+        Module liminal = module("liminal", "Лиминальное измерение «Изнаначало»: галлюцинации после сна и провал в другой мир");
+        bool(liminal, "enabled", true, "Включить механику");
+        dbl(liminal, "sleep_hallucination_chance", 0.35, 0.0, 1.0, "Шанс галлюцинаций после полноценного сна (0..1)");
+        integer(liminal, "hallucination_ticks", 200, 20, 1200, "Длительность галлюцинации в тиках (200 = 10 секунд)");
+        dbl(liminal, "pull_chance", 0.5, 0.0, 1.0, "Шанс провалиться в Изнаначало (проверка раз в 2 секунды во время галлюцинации)");
+        bool(liminal, "nausea", true, "Тошнота (покачивание экрана) во время галлюцинаций");
+        bool(liminal, "darkness", true, "Тьма во время галлюцинаций");
+        bool(liminal, "sounds", true, "Жуткие звуки и сердцебиение во время галлюцинаций");
+        bool(liminal, "visuals", true, "Визуальные галлюцинации: виньетка, глитч-полосы, тени (клиентский оверлей)");
+        integer(liminal, "liminal_return_ticks", 0, 0, 120000, "Авто-возврат из Изнаначала через N тиков (0 = только командой)");
     }
 
     public static void resetToDefaults() {

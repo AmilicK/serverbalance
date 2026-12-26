@@ -6,6 +6,11 @@
     "minecraft:fermented_spider_eye"
   ],
   "result": {
-    "id": "serverbalance:venom_oil"
+    "id": "minecraft:enchanted_book",
+    "components": {
+      "minecraft:stored_enchantments": {
+        "serverbalance:venom": 1
+      }
+    }
   }
 }

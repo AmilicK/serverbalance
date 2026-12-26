@@ -1,0 +1,7 @@
+{
+  "type": "serverbalance:liminal_decor",
+  "pillar_chance": 0.55,
+  "pillar_min_height": 6,
+  "pillar_max_height": 18,
+  "maze_size": 6
+}

@@ -11,6 +11,9 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import java.util.Locale;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -88,6 +91,32 @@ public class BalanceCommands {
                                         .executes(ctx -> resetSetting(ctx.getSource(),
                                                 StringArgument.getString(ctx, "module"),
                                                 StringArgument.getString(ctx, "key"))))))
+                .then(Commands.literal("liminal")
+                        .executes(ctx -> liminalGo(ctx.getSource(), null))
+                        .then(Commands.literal("return")
+                                .executes(ctx -> liminalReturn(ctx.getSource(), null))
+                                .then(Commands.argument("target", StringArgument.word())
+                                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+                                            suggestOnlinePlayers(server, builder);
+                                            return builder.buildFuture();
+                                        }))
+                                        .executes(ctx -> liminalReturn(ctx.getSource(),
+                                                StringArgument.getString(ctx, "target")))))
+                        .then(Commands.argument("target", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+                                    suggestOnlinePlayers(server, builder);
+                                    return builder.buildFuture();
+                                }))
+                                .executes(ctx -> liminalGo(ctx.getSource(),
+                                        StringArgument.getString(ctx, "target")))))
+                .then(Commands.literal("hallucinate")
+                        .then(Commands.argument("target", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+                                    suggestOnlinePlayers(server, builder);
+                                    return builder.buildFuture();
+                                }))
+                                .executes(ctx -> hallucinateCmd(ctx.getSource(),
+                                        StringArgument.getString(ctx, "target")))))
                 .then(Commands.literal("reload").executes(ctx -> reload(ctx.getSource())));
     }
 
@@ -244,6 +273,74 @@ public class BalanceCommands {
         BalanceConfig.load(source.getServer());
         source.sendSuccess(() -> Component.literal("serverbalance.json перечитан").withStyle(ChatFormatting.GREEN), true);
         return 1;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Лиминальное измерение / галлюцинации (ядро 1.0.3)
+    // ---------------------------------------------------------------------------------------------
+
+    private static ServerPlayer resolvePlayer(CommandSourceStack source, String name) {
+        if (name == null || name.isEmpty()) {
+            return source.getEntity() instanceof ServerPlayer sp ? sp : null;
+        }
+        for (ServerPlayer p : source.getServer().getPlayerList().getPlayers()) {
+            if (p.getScoreboardName().equalsIgnoreCase(name)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private static int liminalGo(CommandSourceStack source, String targetName) {
+        ServerPlayer player = resolvePlayer(source, targetName);
+        if (player == null) {
+            source.sendFailure(Component.literal("Игрок не найден: выполняй от игрока или укажи ник"));
+            return 0;
+        }
+        MinecraftServer server = source.getServer();
+        if (server.getLevel(HallucinationEvents.LIMINAL) == null) {
+            source.sendFailure(Component.literal("Измерение serverbalance:liminal не загружено"));
+            return 0;
+        }
+        HallucinationEvents.teleportToLiminal(server, player);
+        String name = player.getScoreboardName();
+        source.sendSuccess(() -> Component.literal("Провал в Изнаначало: " + name).withStyle(ChatFormatting.DARK_PURPLE), true);
+        return 1;
+    }
+
+    private static int liminalReturn(CommandSourceStack source, String targetName) {
+        ServerPlayer player = resolvePlayer(source, targetName);
+        if (player == null) {
+            source.sendFailure(Component.literal("Игрок не найден: выполняй от игрока или укажи ник"));
+            return 0;
+        }
+        HallucinationEvents.returnFromLiminal(source.getServer(), player);
+        String name = player.getScoreboardName();
+        source.sendSuccess(() -> Component.literal("Возврат из Изнаначала: " + name).withStyle(ChatFormatting.GREEN), true);
+        return 1;
+    }
+
+    private static int hallucinateCmd(CommandSourceStack source, String targetName) {
+        ServerPlayer player = resolvePlayer(source, targetName);
+        if (player == null) {
+            source.sendFailure(Component.literal("Игрок не найден: укажи ник"));
+            return 0;
+        }
+        HallucinationEvents.startHallucination(source.getServer(), player);
+        String name = player.getScoreboardName();
+        source.sendSuccess(() -> Component.literal("Галлюцинация: " + name).withStyle(ChatFormatting.DARK_PURPLE), true);
+        return 1;
+    }
+
+    private static void suggestOnlinePlayers(MinecraftServer server,
+            com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+        String prefix = builder.getRemainingLowerCase();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            String name = p.getScoreboardName();
+            if (name.toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                builder.suggest(name);
+            }
+        }
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -1,0 +1,35 @@
+{
+  "attributes": {
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {}
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/fog_color": "#c9ced3",
+    "minecraft:visual/sky_color": "#dfe3e7"
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#3f76e4"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "serverbalance:liminal_decor"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 0.5
+}

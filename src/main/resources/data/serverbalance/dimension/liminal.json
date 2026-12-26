@@ -1,0 +1,22 @@
+{
+  "type": "serverbalance:liminal",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "serverbalance:liminal",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:white_concrete",
+          "height": 3
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

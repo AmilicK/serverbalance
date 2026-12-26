@@ -6,6 +6,11 @@
     "minecraft:packed_ice"
   ],
   "result": {
-    "id": "serverbalance:frost_oil"
+    "id": "minecraft:enchanted_book",
+    "components": {
+      "minecraft:stored_enchantments": {
+        "serverbalance:frost": 1
+      }
+    }
   }
 }
