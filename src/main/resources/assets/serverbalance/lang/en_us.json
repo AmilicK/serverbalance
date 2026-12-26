@@ -8,5 +8,6 @@
   "item.minecraft.potion.effect.mending": "Mending Potion",
   "block.minecraft.stonecutter": "Stationary Saw",
   "enchantment.serverbalance.venom": "Venom",
-  "enchantment.serverbalance.frost": "Frost"
+  "enchantment.serverbalance.frost": "Frost",
+  "enchantment.serverbalance.invisibility": "Invisibility"
 }

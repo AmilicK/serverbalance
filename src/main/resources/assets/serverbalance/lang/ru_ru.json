@@ -8,5 +8,6 @@
   "item.minecraft.potion.effect.mending": "Зелье починки",
   "block.minecraft.stonecutter": "Стационарная пила",
   "enchantment.serverbalance.venom": "Ядовитое",
-  "enchantment.serverbalance.frost": "Морозное"
+  "enchantment.serverbalance.frost": "Морозное",
+  "enchantment.serverbalance.invisibility": "Невидимость"
 }
