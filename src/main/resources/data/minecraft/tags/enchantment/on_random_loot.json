@@ -1,5 +1,8 @@
 {
-  "values": [],
+  "values": [
+    "serverbalance:venom",
+    "serverbalance:frost"
+  ],
   "remove": [
     "minecraft:mending"
   ]

@@ -16,7 +16,9 @@ R = r'D:\mcmods\mc-src\data\minecraft\recipe'
 OUT = r'D:\mcmods\serverbalance\src\main\resources\data\serverbalance\recipe\stonecutting'
 os.makedirs(OUT, exist_ok=True)
 
-SUFFIX_COUNT = {'_stairs': 1, '_fence': 3, '_fence_gate': 1, '_button': 6, '_pressure_plate': 4, '_door': 4}
+SUFFIX_COUNT = {'_stairs': 1, '_fence': 3, '_fence_gate': 1, '_button': 6, '_pressure_plate': 4, '_door': 2}
+# Двери, которые остаются в верстаке как в ванили (не переносятся в камнерез и не банятся).
+VANILLA_KEEP = {'iron_door', 'copper_door'}
 WEIGHTED = {'light_weighted_pressure_plate', 'heavy_weighted_pressure_plate'}
 WOOD = {'acacia', 'bamboo', 'birch', 'cherry', 'crimson', 'dark_oak', 'jungle',
         'mangrove', 'oak', 'pale_oak', 'poplar', 'spruce', 'warped'}
@@ -73,7 +75,7 @@ def main():
         if not isinstance(rid, str) or not rid.startswith('minecraft:'):
             continue
         path = rid.split(':', 1)[1]
-        if path in WEIGHTED:
+        if path in WEIGHTED or path in VANILLA_KEEP:
             continue
 
         suf = next((s for s in SUFFIX_COUNT if path.endswith(s)), None)

@@ -73,9 +73,6 @@ public class ServerBalance {
     /** Totem sickness: shown while the totem is on cooldown (icon: totem with red eyes). */
     public static final DeferredHolder<MobEffect, MobEffect> TOTEM_SICKNESS = EFFECTS.register("totem_sickness",
             () -> new MobEffect(MobEffectCategory.HARMFUL, 0xD72323) {});
-    /** Скрытый эффект-маркер галлюцинации: клиент по нему рисует оверлей (иконка отключена). */
-    public static final DeferredHolder<MobEffect, MobEffect> HALLUCINATION = EFFECTS.register("hallucination",
-            () -> new MobEffect(MobEffectCategory.HARMFUL, 0x8A2BE2) {});
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> TOTEM_READY_AT = ATTACHMENTS.register(
             "totem_ready_at",
@@ -112,8 +109,7 @@ public class ServerBalance {
         // (and the client classes it references) from ever loading on a dedicated server.
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             NeoForge.EVENT_BUS.register(new BeaconHudRenderer());
-            NeoForge.EVENT_BUS.register(new HallucinationOverlay());
-        NeoForge.EVENT_BUS.register(new UpdateChecker());
+            NeoForge.EVENT_BUS.register(new UpdateChecker());
         }
     }
 

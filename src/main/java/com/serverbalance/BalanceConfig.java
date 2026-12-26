@@ -279,7 +279,6 @@ public final class BalanceConfig {
         bool(liminal, "nausea", true, "Тошнота (покачивание экрана) во время галлюцинаций");
         bool(liminal, "darkness", true, "Тьма во время галлюцинаций");
         bool(liminal, "sounds", true, "Жуткие звуки и сердцебиение во время галлюцинаций");
-        bool(liminal, "visuals", true, "Визуальные галлюцинации: виньетка, глитч-полосы, тени (клиентский оверлей)");
         integer(liminal, "liminal_return_ticks", 0, 0, 120000, "Авто-возврат из Изнаначала через N тиков (0 = только командой)");
 
         Module updater = module("updater", "Проверка обновлений мода на GitHub при запуске сервера");

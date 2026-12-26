@@ -142,10 +142,6 @@ public class HallucinationEvents {
         if (BalanceConfig.bool("liminal", "darkness")) {
             player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, dur, 0, false, false, true));
         }
-        if (BalanceConfig.bool("liminal", "visuals")) {
-            // Скрытый маркер: клиент по нему рисует оверлей галлюцинации (виньетка, глитч, силуэты).
-            player.addEffect(new MobEffectInstance(ServerBalance.HALLUCINATION, dur, 0, false, false, false));
-        }
         PENDING_ECHO.remove(player.getUUID());
         playEerie(player);
         player.sendOverlayMessage(Component.literal("...сквозит... реальность истончилась...")
@@ -163,7 +159,6 @@ public class HallucinationEvents {
         LIMINAL_ENTERED.put(player.getUUID(), server.overworld().getGameTime());
         HALLUCINATION_ENDS.remove(player.getUUID());
         PENDING_ECHO.remove(player.getUUID());
-        player.removeEffect(ServerBalance.HALLUCINATION);
         player.playSound(SoundEvents.PORTAL_TRAVEL, 1.0F, 0.5F);
         player.sendOverlayMessage(Component.literal("...ты провалился в Изнаначало...")
                 .withStyle(ChatFormatting.DARK_PURPLE));
