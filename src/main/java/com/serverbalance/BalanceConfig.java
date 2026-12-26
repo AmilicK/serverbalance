@@ -281,6 +281,9 @@ public final class BalanceConfig {
         bool(liminal, "sounds", true, "Жуткие звуки и сердцебиение во время галлюцинаций");
         bool(liminal, "visuals", true, "Визуальные галлюцинации: виньетка, глитч-полосы, тени (клиентский оверлей)");
         integer(liminal, "liminal_return_ticks", 0, 0, 120000, "Авто-возврат из Изнаначала через N тиков (0 = только командой)");
+
+        Module updater = module("updater", "Проверка обновлений мода на GitHub при запуске сервера");
+        bool(updater, "enabled", true, "Проверять обновления при старте сервера и уведомлять опов в чате");
     }
 
     public static void resetToDefaults() {

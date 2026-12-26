@@ -113,6 +113,7 @@ public class ServerBalance {
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             NeoForge.EVENT_BUS.register(new BeaconHudRenderer());
             NeoForge.EVENT_BUS.register(new HallucinationOverlay());
+        NeoForge.EVENT_BUS.register(new UpdateChecker());
         }
     }
 
