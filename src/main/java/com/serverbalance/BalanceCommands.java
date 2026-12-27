@@ -126,42 +126,38 @@ public class BalanceCommands {
 
     private static int status(CommandSourceStack source) {
         BalanceConfig.ensureLoaded(source.getServer());
-        source.sendSuccess(() -> Component.literal("Server Balance — модули:").withStyle(ChatFormatting.GOLD), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.status.title").withStyle(ChatFormatting.GOLD), false);
         for (var module : BalanceConfig.modules().values()) {
             boolean enabled = BalanceConfig.bool(module.name, "enabled");
-            source.sendSuccess(() -> Component.literal(" • " + module.name + " — "
-                    + (enabled ? "включён" : "выключен") + " (" + module.settings.size() + " настроек)")
+            Component name = Lang.t(source, "sbal.module." + module.name);
+            Component state = Lang.t(source, enabled ? "sbal.status.enabled" : "sbal.status.disabled");
+            source.sendSuccess(() -> Lang.t(source, "sbal.status.line", name, state, module.settings.size())
                     .withStyle(enabled ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
         }
-        source.sendSuccess(() -> Component.literal("Настройка: /sbalance set <модуль> <ключ> <значение>")
-                .withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.status.setup").withStyle(ChatFormatting.YELLOW), false);
         return 1;
     }
 
     private static int help(CommandSourceStack source) {
-        String[] lines = {
-                "/sbalance — статус модулей",
-                "/sbalance list — список модулей",
-                "/sbalance show <модуль> — все настройки модуля",
-                "/sbalance show <модуль> <ключ> — значение настройки",
-                "/sbalance set <модуль> <ключ> <значение> — изменить и сохранить",
-                "/sbalance toggle <модуль> — включить/выключить механику",
-                "/sbalance reset <модуль> [ключ] — сбросить на стандартные значения",
-                "/sbalance reload — перечитать serverbalance.json"
-        };
-        for (String line : lines) {
-            source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.YELLOW), false);
-        }
-        source.sendSuccess(() -> Component.literal("Команды доступны только администраторам (уровень прав 2+)")
-                .withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.help.1").withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.help.2").withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.help.3").withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.help.4").withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.help.5").withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.help.6").withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.help.7").withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.help.8").withStyle(ChatFormatting.YELLOW), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.help.admin").withStyle(ChatFormatting.GRAY), false);
         return 1;
     }
 
     private static int list(CommandSourceStack source) {
         BalanceConfig.ensureLoaded(source.getServer());
-        source.sendSuccess(() -> Component.literal("Модули Server Balance:").withStyle(ChatFormatting.GOLD), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.list.title").withStyle(ChatFormatting.GOLD), false);
         for (var module : BalanceConfig.modules().values()) {
-            source.sendSuccess(() -> Component.literal(" • " + module.name + " — " + module.description)
+            Component name = Lang.t(source, "sbal.module." + module.name);
+            Component desc = Lang.t(source, "sbal.module.desc." + module.name);
+            source.sendSuccess(() -> Lang.t(source, "sbal.list.line", name, desc)
                     .withStyle(ChatFormatting.WHITE), false);
         }
         return 1;
@@ -171,15 +167,16 @@ public class BalanceCommands {
         BalanceConfig.ensureLoaded(source.getServer());
         BalanceConfig.Module module = BalanceConfig.module(moduleName);
         if (module == null) {
-            source.sendFailure(Component.literal("Неизвестный модуль: " + moduleName));
+            source.sendFailure(Lang.t(source, "sbal.err.unknown_module", moduleName));
             return 0;
         }
-        source.sendSuccess(() -> Component.literal("[" + module.name + "] " + module.description)
+        Component name = Lang.t(source, "sbal.module." + module.name);
+        Component desc = Lang.t(source, "sbal.module.desc." + module.name);
+        source.sendSuccess(() -> Lang.t(source, "sbal.show.module", name, desc)
                 .withStyle(ChatFormatting.GOLD), false);
         for (BalanceConfig.Setting setting : module.settings.values()) {
-            String line = " " + setting.key + " = " + setting.valueString() + "  (по умолчанию "
-                    + setting.defaultValue + ", " + setting.rangeDescription() + ")";
-            source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.WHITE), false);
+            source.sendSuccess(() -> Lang.t(source, "sbal.show.line", setting.key, setting.valueString(),
+                    setting.defaultValue, setting.rangeDescription()).withStyle(ChatFormatting.WHITE), false);
         }
         return 1;
     }
@@ -188,13 +185,13 @@ public class BalanceCommands {
         BalanceConfig.ensureLoaded(source.getServer());
         BalanceConfig.Setting setting = BalanceConfig.setting(moduleName, key);
         if (setting == null) {
-            source.sendFailure(Component.literal("Неизвестная настройка: " + moduleName + "." + key));
+            source.sendFailure(Lang.t(source, "sbal.err.unknown_setting", moduleName, key));
             return 0;
         }
-        source.sendSuccess(() -> Component.literal(setting.module + "." + setting.key + " = " + setting.valueString())
+        source.sendSuccess(() -> Lang.t(source, "sbal.show.setting", setting.module, setting.key, setting.valueString())
                 .withStyle(ChatFormatting.GREEN), false);
-        source.sendSuccess(() -> Component.literal("По умолчанию: " + setting.defaultValue + " | Допустимо: "
-                + setting.rangeDescription()).withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(() -> Lang.t(source, "sbal.show.default", setting.defaultValue, setting.rangeDescription())
+                .withStyle(ChatFormatting.GRAY), false);
         source.sendSuccess(() -> Component.literal(setting.comment).withStyle(ChatFormatting.WHITE), false);
         return 1;
     }
@@ -203,18 +200,17 @@ public class BalanceCommands {
         BalanceConfig.ensureLoaded(source.getServer());
         BalanceConfig.Setting setting = BalanceConfig.setting(moduleName, key);
         if (setting == null) {
-            source.sendFailure(Component.literal("Неизвестная настройка: " + moduleName + "." + key));
+            source.sendFailure(Lang.t(source, "sbal.err.unknown_setting", moduleName, key));
             return 0;
         }
         String value = rawValue.trim();
         if (!setting.set(value)) {
-            source.sendFailure(Component.literal("Недопустимое значение '" + value + "' для " + setting.module + "."
-                    + setting.key + ". Допустимо: " + setting.rangeDescription()));
+            source.sendFailure(Lang.t(source, "sbal.err.invalid_value", setting.module, setting.key, value));
             return 0;
         }
         BalanceConfig.save();
-        source.sendSuccess(() -> Component.literal("Сохранено: " + setting.module + "." + setting.key + " = "
-                + setting.valueString()).withStyle(ChatFormatting.GREEN), true);
+        source.sendSuccess(() -> Lang.t(source, "sbal.cmd.saved", setting.module, setting.key, setting.valueString())
+                .withStyle(ChatFormatting.GREEN), true);
         return 1;
     }
 
@@ -222,20 +218,19 @@ public class BalanceCommands {
         BalanceConfig.ensureLoaded(source.getServer());
         BalanceConfig.Module module = BalanceConfig.module(moduleName);
         if (module == null) {
-            source.sendFailure(Component.literal("Неизвестный модуль: " + moduleName));
+            source.sendFailure(Lang.t(source, "sbal.err.unknown_module", moduleName));
             return 0;
         }
         BalanceConfig.Setting enabled = module.settings.get("enabled");
         if (enabled == null) {
-            source.sendFailure(Component.literal("У модуля " + module.name + " нет переключателя enabled"));
+            source.sendFailure(Lang.t(source, "sbal.err.no_toggle", module.name));
             return 0;
         }
         boolean newValue = !BalanceConfig.bool(module.name, "enabled");
         enabled.set(Boolean.toString(newValue));
         BalanceConfig.save();
-        source.sendSuccess(() -> Component.literal("Модуль " + module.name + " "
-                + (newValue ? "включён" : "выключен")).withStyle(newValue ? ChatFormatting.GREEN : ChatFormatting.RED),
-                true);
+        source.sendSuccess(() -> Lang.t(source, newValue ? "sbal.cmd.toggled_on" : "sbal.cmd.toggled_off", module.name)
+                .withStyle(newValue ? ChatFormatting.GREEN : ChatFormatting.RED), true);
         return 1;
     }
 
@@ -243,14 +238,14 @@ public class BalanceCommands {
         BalanceConfig.ensureLoaded(source.getServer());
         BalanceConfig.Module module = BalanceConfig.module(moduleName);
         if (module == null) {
-            source.sendFailure(Component.literal("Неизвестный модуль: " + moduleName));
+            source.sendFailure(Lang.t(source, "sbal.err.unknown_module", moduleName));
             return 0;
         }
         for (BalanceConfig.Setting setting : module.settings.values()) {
             setting.reset();
         }
         BalanceConfig.save();
-        source.sendSuccess(() -> Component.literal("Модуль " + module.name + " сброшен к стандартным значениям")
+        source.sendSuccess(() -> Lang.t(source, "sbal.cmd.reset_module", module.name)
                 .withStyle(ChatFormatting.GREEN), true);
         return 1;
     }
@@ -259,19 +254,19 @@ public class BalanceCommands {
         BalanceConfig.ensureLoaded(source.getServer());
         BalanceConfig.Setting setting = BalanceConfig.setting(moduleName, key);
         if (setting == null) {
-            source.sendFailure(Component.literal("Неизвестная настройка: " + moduleName + "." + key));
+            source.sendFailure(Lang.t(source, "sbal.err.unknown_setting", moduleName, key));
             return 0;
         }
         setting.reset();
         BalanceConfig.save();
-        source.sendSuccess(() -> Component.literal("Сброшено: " + setting.module + "." + setting.key + " = "
-                + setting.valueString()).withStyle(ChatFormatting.GREEN), true);
+        source.sendSuccess(() -> Lang.t(source, "sbal.cmd.reset_setting", setting.module, setting.key, setting.valueString())
+                .withStyle(ChatFormatting.GREEN), true);
         return 1;
     }
 
     private static int reload(CommandSourceStack source) {
         BalanceConfig.load(source.getServer());
-        source.sendSuccess(() -> Component.literal("serverbalance.json перечитан").withStyle(ChatFormatting.GREEN), true);
+        source.sendSuccess(() -> Lang.t(source, "sbal.cmd.reloaded").withStyle(ChatFormatting.GREEN), true);
         return 1;
     }
 
@@ -294,41 +289,41 @@ public class BalanceCommands {
     private static int liminalGo(CommandSourceStack source, String targetName) {
         ServerPlayer player = resolvePlayer(source, targetName);
         if (player == null) {
-            source.sendFailure(Component.literal("Игрок не найден: выполняй от игрока или укажи ник"));
+            source.sendFailure(Lang.t(source, "sbal.err.player_not_found"));
             return 0;
         }
         MinecraftServer server = source.getServer();
         if (server.getLevel(HallucinationEvents.LIMINAL) == null) {
-            source.sendFailure(Component.literal("Измерение serverbalance:liminal не загружено"));
+            source.sendFailure(Lang.t(source, "sbal.err.liminal_not_loaded"));
             return 0;
         }
         HallucinationEvents.teleportToLiminal(server, player);
         String name = player.getScoreboardName();
-        source.sendSuccess(() -> Component.literal("Провал в Изнаначало: " + name).withStyle(ChatFormatting.DARK_PURPLE), true);
+        source.sendSuccess(() -> Lang.t(source, "sbal.cmd.liminal_go", name).withStyle(ChatFormatting.DARK_PURPLE), true);
         return 1;
     }
 
     private static int liminalReturn(CommandSourceStack source, String targetName) {
         ServerPlayer player = resolvePlayer(source, targetName);
         if (player == null) {
-            source.sendFailure(Component.literal("Игрок не найден: выполняй от игрока или укажи ник"));
+            source.sendFailure(Lang.t(source, "sbal.err.player_not_found"));
             return 0;
         }
         HallucinationEvents.returnFromLiminal(source.getServer(), player);
         String name = player.getScoreboardName();
-        source.sendSuccess(() -> Component.literal("Возврат из Изнаначала: " + name).withStyle(ChatFormatting.GREEN), true);
+        source.sendSuccess(() -> Lang.t(source, "sbal.cmd.liminal_return", name).withStyle(ChatFormatting.GREEN), true);
         return 1;
     }
 
     private static int hallucinateCmd(CommandSourceStack source, String targetName) {
         ServerPlayer player = resolvePlayer(source, targetName);
         if (player == null) {
-            source.sendFailure(Component.literal("Игрок не найден: укажи ник"));
+            source.sendFailure(Lang.t(source, "sbal.err.player_not_found"));
             return 0;
         }
         HallucinationEvents.startHallucination(source.getServer(), player);
         String name = player.getScoreboardName();
-        source.sendSuccess(() -> Component.literal("Галлюцинация: " + name).withStyle(ChatFormatting.DARK_PURPLE), true);
+        source.sendSuccess(() -> Lang.t(source, "sbal.cmd.hallucinate", name).withStyle(ChatFormatting.DARK_PURPLE), true);
         return 1;
     }
 

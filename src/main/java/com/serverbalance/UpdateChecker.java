@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public class UpdateChecker {
 
     /** Текущая версия мода — поднимается вместе с gradle.properties. */
-    public static final String CURRENT_VERSION = "1.0.6";
+    public static final String CURRENT_VERSION = "1.0.7";
 
     private static final String RELEASES_API = "https://api.github.com/repos/AmilicK/serverbalance/releases/latest";
     private static final Pattern TAG = Pattern.compile("\"tag_name\"\\s*:\\s*\"v?(\\d+\\.\\d+\\.\\d+)\"");
@@ -64,13 +64,8 @@ public class UpdateChecker {
             }
             String remote = m.group(1);
             if (isNewer(remote, CURRENT_VERSION)) {
-                Component msg = Component.literal("[Server Balance] Доступна новая версия ")
-                        .withStyle(ChatFormatting.GOLD)
-                        .append(Component.literal("v" + remote).withStyle(ChatFormatting.GREEN).withStyle(ChatFormatting.BOLD))
-                        .append(Component.literal(" (у вас v" + CURRENT_VERSION + "). ")
-                                .withStyle(ChatFormatting.GOLD))
-                        .append(Component.literal("https://github.com/AmilicK/serverbalance/releases/latest")
-                                .withStyle(ChatFormatting.AQUA));
+                Component msg = Component.translatable("bal.updater.update", remote, CURRENT_VERSION,
+                        "https://github.com/AmilicK/serverbalance/releases/latest");
                 ServerBalance.LOGGER.info("serverbalance: новая версия мода v{} (у вас v{})", remote, CURRENT_VERSION);
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                     if (hasOpLevel(player)) {

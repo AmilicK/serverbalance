@@ -144,7 +144,7 @@ public class HallucinationEvents {
         }
         PENDING_ECHO.remove(player.getUUID());
         playEerie(player);
-        player.sendOverlayMessage(Component.literal("...сквозит... реальность истончилась...")
+        player.sendOverlayMessage(Component.translatable("bal.liminal.hallucination")
                 .withStyle(ChatFormatting.DARK_PURPLE));
     }
 
@@ -160,7 +160,7 @@ public class HallucinationEvents {
         HALLUCINATION_ENDS.remove(player.getUUID());
         PENDING_ECHO.remove(player.getUUID());
         player.playSound(SoundEvents.PORTAL_TRAVEL, 1.0F, 0.5F);
-        player.sendOverlayMessage(Component.literal("...ты провалился в Изнаначало...")
+        player.sendOverlayMessage(Component.translatable("bal.liminal.pulled")
                 .withStyle(ChatFormatting.DARK_PURPLE));
     }
 
@@ -184,7 +184,7 @@ public class HallucinationEvents {
         LIMINAL_ENTERED.remove(player.getUUID());
         player.teleportTo(target, x, y, z, Set.of(), player.getYRot(), player.getXRot(), true);
         player.playSound(SoundEvents.PORTAL_TRAVEL, 1.0F, 1.0F);
-        player.sendOverlayMessage(Component.literal("...ты открываешь глаза...")
+        player.sendOverlayMessage(Component.translatable("bal.liminal.returned")
                 .withStyle(ChatFormatting.GRAY));
     }
 

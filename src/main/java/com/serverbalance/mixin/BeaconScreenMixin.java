@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(BeaconScreen.class)
 public abstract class BeaconScreenMixin {
     // Potion slot position must match BeaconMenuMixin (relative coordinates).
-    private static final int SLOT_X = 140;
+    private static final int SLOT_X = 440;
     private static final int SLOT_Y = 84;
     private static final int SLOT_SIZE = 18;
     /** Opaque ARGB (alpha 0xFF) — a bare 0xRRGGBB has alpha 0x00 and renders invisible. */

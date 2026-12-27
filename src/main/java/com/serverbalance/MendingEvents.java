@@ -326,7 +326,7 @@ public class MendingEvents {
         int remaining = repairWithEffect(player, amount);
         event.setAmount(remaining);
         if (BalanceConfig.bool("mending", "show_repair_feedback") && remaining < amount) {
-            player.sendOverlayMessage(Component.literal("Починка: восстановлено " + (amount - remaining) + " ед. прочности")
+            player.sendOverlayMessage(Component.translatable("bal.mending.repaired", amount - remaining)
                     .withStyle(ChatFormatting.GREEN));
         }
     }

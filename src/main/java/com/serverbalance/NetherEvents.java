@@ -58,7 +58,7 @@ public class NetherEvents {
             player.hurtServer(level, player.damageSources().magic(), (float) damage);
         }
         if (level.getGameTime() % 100L == 0L) {
-            player.sendOverlayMessage(Component.literal("Ад на высоте: жар и давление (" + (int) height + "+)")
+            player.sendOverlayMessage(Component.translatable("bal.nether.height_warn", (int) height)
                     .withStyle(ChatFormatting.RED));
         }
     }
@@ -81,7 +81,7 @@ public class NetherEvents {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
             if (event.getEntity() instanceof ServerPlayer player && level.getGameTime() % 20L == 0L) {
-                player.sendOverlayMessage(Component.literal("Выше " + height + " в Аду строить нельзя!")
+                player.sendOverlayMessage(Component.translatable("bal.nether.height_build", height)
                         .withStyle(ChatFormatting.RED));
             }
         }

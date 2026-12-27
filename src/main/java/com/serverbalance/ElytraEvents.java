@@ -76,7 +76,7 @@ public class ElytraEvents {
                         bolt.setCause(serverPlayer);
                         level.addFreshEntity(bolt);
                     }
-                    player.sendOverlayMessage(Component.literal("Гроза бьёт в элитры!")
+                    player.sendOverlayMessage(Component.translatable("bal.elytra.storm")
                             .withStyle(ChatFormatting.YELLOW));
                 }
             }
@@ -95,7 +95,7 @@ public class ElytraEvents {
                     if (exhaustion > 0.0) {
                         player.getFoodData().addExhaustion((float) exhaustion);
                     }
-                    player.sendOverlayMessage(Component.literal("Усталость после полёта")
+                    player.sendOverlayMessage(Component.translatable("bal.elytra.fatigue")
                             .withStyle(ChatFormatting.GRAY));
                 }
             }
@@ -123,7 +123,7 @@ public class ElytraEvents {
         }
         if (player.getCooldowns().isOnCooldown(stack)) {
             event.setCanceled(true);
-            player.sendOverlayMessage(Component.literal("Ракета ещё не готова")
+            player.sendOverlayMessage(Component.translatable("bal.elytra.rocket")
                     .withStyle(ChatFormatting.RED));
         } else {
             player.getCooldowns().addCooldown(stack, cooldownTicks);

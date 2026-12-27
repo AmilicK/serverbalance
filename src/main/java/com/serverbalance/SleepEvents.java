@@ -41,8 +41,8 @@ public class SleepEvents {
 
         String armorMode = BalanceConfig.str("sleep", "armor_mode");
         if (!armorMode.equals("off") && wearsForbiddenArmor(player, armorMode)) {
-            event.setProblem(new Player.BedSleepingProblem(Component.literal(
-                    armorMode.equals("heavy") ? "Нельзя спать в тяжёлой броне" : "Нельзя спать в броне")
+            event.setProblem(new Player.BedSleepingProblem(Component.translatable(
+                    armorMode.equals("heavy") ? "bal.sleep.no_heavy_armor" : "bal.sleep.no_armor")
                     .withStyle(ChatFormatting.RED)));
             return;
         }
@@ -53,9 +53,9 @@ public class SleepEvents {
             long now = level.getGameTime();
             if (last != Long.MIN_VALUE && now - last < cooldownTicks) {
                 long left = (cooldownTicks - (now - last)) / 20L;
-                event.setProblem(new Player.BedSleepingProblem(Component.literal(
-                        "Нельзя спать каждую ночь подряд. Отдых доступен через " + (left / 60) + ":"
-                                + String.format("%02d", left % 60)).withStyle(ChatFormatting.RED)));
+                String time = (left / 60) + ":" + String.format("%02d", left % 60);
+                event.setProblem(new Player.BedSleepingProblem(Component.translatable("bal.sleep.cooldown", time)
+                        .withStyle(ChatFormatting.RED)));
             }
         }
     }
@@ -102,7 +102,7 @@ public class SleepEvents {
             food.setSaturation((float) Math.max(0.0, food.getSaturationLevel() - saturationCost));
         }
         if (hungerCost > 0 || saturationCost > 0.0) {
-            player.sendOverlayMessage(Component.literal("Сон сжёг сытость: -" + hungerCost + " голода")
+            player.sendOverlayMessage(Component.translatable("bal.sleep.hunger_cost", hungerCost)
                     .withStyle(ChatFormatting.YELLOW));
         }
     }

@@ -111,6 +111,7 @@ public class ServerBalance {
             NeoForge.EVENT_BUS.register(new BeaconHudRenderer());
             NeoForge.EVENT_BUS.register(new UpdateChecker());
             NeoForge.EVENT_BUS.register(new InvisibilityArmorEvents());
+            NeoForge.EVENT_BUS.register(new PouchTooltipEvent());
         }
         NeoForge.EVENT_BUS.register(new WanderingTraderBuying());
     }

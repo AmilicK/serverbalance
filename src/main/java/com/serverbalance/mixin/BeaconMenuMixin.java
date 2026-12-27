@@ -48,7 +48,7 @@ public abstract class BeaconMenuMixin extends AbstractContainerMenu implements B
     private void serverbalance$initPotionSlot(int containerId, Container inventory, ContainerData data, ContainerLevelAccess access, CallbackInfo ci) {
         BeaconMenu self = (BeaconMenu) (Object) this;
         this.serverbalance$potionContainer = new BeaconPotionContainer(self);
-        this.addSlot(new BeaconPotionContainer.PotionSlot(this.serverbalance$potionContainer, 0, 140, 84));
+        this.addSlot(new BeaconPotionContainer.PotionSlot(this.serverbalance$potionContainer, 0, 440, 84));
         this.addDataSlots(new BeaconPotionData(self));
         this.access.execute((level, pos) -> {
             if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BeaconPotionAccess beacon) {

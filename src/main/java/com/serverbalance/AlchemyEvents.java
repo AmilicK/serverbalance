@@ -9,8 +9,14 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,9 +35,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.phys.AABB;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import net.minecraft.nbt.NbtOps;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.brewing.PotionBrewEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
@@ -42,15 +51,25 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Potion toxicity, alchemist belt, potion mixing, cauldron AoE and special effects. */
+/**
+ * Potion toxicity, potion pouch, potion mixing, cauldron AoE and special effects.
+ *
+ * <p>The alchemist belt was reworked into a {@linkplain #isPouch(ItemStack) pouch}
+ * (`serverbalance:alchemist_belt`) that stores up to 16 potions in its custom data.
+ * Hovering shows the contents; right-click drinks the last potion, Shift+right-click
+ * drinks the first.</p>
+ */
 public class AlchemyEvents {
+
+    private static final String POUCH_CONTENTS = "serverbalance:contents";
+    private static final int POUCH_CAPACITY = 16;
 
     // ---------------------------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------------------------
 
-    public static boolean wearsBelt(Player player) {
-        return player.getItemBySlot(EquipmentSlot.LEGS).is(ServerBalance.ALCHEMIST_BELT.get());
+    public static boolean isPouch(ItemStack stack) {
+        return stack.is(ServerBalance.ALCHEMIST_BELT.get());
     }
 
     private static boolean isPotion(ItemStack stack) {
@@ -70,9 +89,7 @@ public class AlchemyEvents {
             return;
         }
         double amount = baseAmount;
-        if (applyBeltReduction && wearsBelt(player)) {
-            amount *= (1.0 - BalanceConfig.dbl("alchemy", "belt_toxicity_reduction"));
-        }
+        // keep the config flag for compatibility; pouch is not worn so no reduction anymore
         if (amount <= 0.0) {
             return;
         }
@@ -105,7 +122,7 @@ public class AlchemyEvents {
 
     private static void overdose(ServerPlayer player) {
         ServerLevel level = player.level();
-        player.sendOverlayMessage(Component.literal("Передозировка алхимией!")
+        player.sendOverlayMessage(Component.translatable("bal.alchemy.overdose")
                 .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
         int poison = BalanceConfig.integer("alchemy", "overdose_poison_ticks");
         int nausea = BalanceConfig.integer("alchemy", "overdose_nausea_ticks");
@@ -123,6 +140,109 @@ public class AlchemyEvents {
         if (damage > 0.0) {
             player.hurtServer(level, player.damageSources().magic(), (float) damage);
         }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Pouch contents (stored in minecraft:custom_data)
+    // ---------------------------------------------------------------------------------------------
+
+    @SuppressWarnings("unchecked")
+    private static ListTag readContents(ItemStack pouch) {
+        CustomData cd = pouch.get(DataComponents.CUSTOM_DATA);
+        if (cd == null || !cd.contains(POUCH_CONTENTS)) {
+            return new ListTag();
+        }
+        CompoundTag tag = cd.copyTag();
+        return tag.getListOrEmpty(POUCH_CONTENTS);
+    }
+
+    private static void writeContents(ItemStack pouch, ListTag contents) {
+        CompoundTag tag = new CompoundTag();
+        tag.put(POUCH_CONTENTS, contents);
+        pouch.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
+    private static CompoundTag stackToTag(ItemStack stack) {
+        DataResult<Tag> encoded = ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, stack);
+        Optional<Tag> opt = encoded.result();
+        if (opt.isPresent() && opt.get() instanceof CompoundTag compoundTag) {
+            return compoundTag;
+        }
+        return new CompoundTag();
+    }
+
+    private static ItemStack tagToStack(RegistryAccess registryAccess, CompoundTag tag) {
+        // Note: ItemStack.CODEC is registry-free (items by name); registryAccess kept for future-proofing.
+        DataResult<ItemStack> parsed = ItemStack.CODEC.parse(NbtOps.INSTANCE, tag);
+        Optional<ItemStack> opt = parsed.result();
+        return opt.isPresent() ? opt.get() : ItemStack.EMPTY;
+    }
+
+    private static boolean hasEffects(ItemStack potion) {
+        PotionContents contents = potion.get(DataComponents.POTION_CONTENTS);
+        return contents != null && contents.hasEffects();
+    }
+
+    /**
+     * Right-click on the pouch: drink the last potion. Shift+right-click: drink the first.
+     * The emptied bottle (if any) goes back into the player's inventory.
+     */
+    @SubscribeEvent
+    public void onPouchRightClick(PlayerInteractEvent.RightClickItem event) {
+        if (!BalanceConfig.bool("alchemy", "enabled")
+                || event.getEntity().level().isClientSide()
+                || !(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        if (!isPouch(stack)) {
+            return;
+        }
+
+        ListTag contents = readContents(stack);
+        if (contents.isEmpty()) {
+            player.sendOverlayMessage(Component.translatable("bal.pouch.no_potions")
+                    .withStyle(ChatFormatting.GRAY));
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
+
+        int index = player.isShiftKeyDown() ? 0 : contents.size() - 1;
+        CompoundTag entry = contents.getCompoundOrEmpty(index);
+        ItemStack potion = tagToStack(player.level().registryAccess(), entry);
+
+        if (potion.isEmpty() || !isPotion(potion) || !hasEffects(potion)) {
+            player.sendOverlayMessage(Component.translatable("bal.pouch.empty")
+                    .withStyle(ChatFormatting.GRAY));
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
+
+        PotionContents pc = potion.get(DataComponents.POTION_CONTENTS);
+        if (pc != null) {
+            pc.applyToLivingEntity(player, 1.0F);
+        }
+
+        potion.shrink(1);
+        if (potion.isEmpty()) {
+            contents.remove(index);
+        } else {
+            contents.set(index, stackToTag(potion));
+        }
+        writeContents(stack, contents);
+
+        ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+        if (!player.addItem(bottle)) {
+            player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), bottle));
+        }
+
+        player.sendOverlayMessage(Component.translatable(
+                player.isShiftKeyDown() ? "bal.pouch.drink_first" : "bal.pouch.drink_last")
+                .withStyle(ChatFormatting.GREEN));
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -163,52 +283,6 @@ public class AlchemyEvents {
         if (event.getEntity() instanceof Player player && event.getItem().is(Items.POTION)) {
             addToxicity(player, BalanceConfig.dbl("alchemy", "toxicity_per_potion"), true);
         }
-    }
-
-    @SubscribeEvent
-    public void onItemUseStart(LivingEntityUseItemEvent.Start event) {
-        if (!BalanceConfig.bool("alchemy", "enabled") || !(event.getEntity() instanceof Player player)) {
-            return;
-        }
-        if (!event.getItem().is(Items.POTION) || !wearsBelt(player)) {
-            return;
-        }
-        int ticks = BalanceConfig.integer("alchemy", "belt_potion_use_ticks");
-        if (ticks > 0 && ticks < event.getDuration()) {
-            event.setDuration(ticks);
-        }
-    }
-
-    /** Shift + right click with an empty main hand while wearing the belt: drink the offhand potion instantly. */
-    @SubscribeEvent
-    public void onQuickSlot(PlayerInteractEvent.RightClickItem event) {
-        if (!BalanceConfig.bool("alchemy", "enabled") || !BalanceConfig.bool("alchemy", "belt_quick_slot")
-                || event.getEntity().level().isClientSide() || !(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !wearsBelt(player)) {
-            return;
-        }
-        ItemStack offhand = player.getOffhandItem();
-        if (!offhand.is(Items.POTION)) {
-            return;
-        }
-        PotionContents contents = offhand.get(DataComponents.POTION_CONTENTS);
-        if (contents == null) {
-            return;
-        }
-        contents.applyToLivingEntity(player, 1.0F);
-        offhand.shrink(1);
-        if (offhand.isEmpty()) {
-            player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.GLASS_BOTTLE));
-        } else {
-            player.getInventory().add(new ItemStack(Items.GLASS_BOTTLE));
-        }
-        addToxicity(player, BalanceConfig.dbl("alchemy", "toxicity_per_potion"), true);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -389,7 +463,7 @@ public class AlchemyEvents {
                 event.getPos().getZ() + 0.5, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
         level.sendParticles(ParticleTypes.SPLASH, event.getPos().getX() + 0.5, event.getPos().getY() + 0.9,
                 event.getPos().getZ() + 0.5, 20, radius * 0.4, 0.2, radius * 0.4, 0.1);
-        player.sendOverlayMessage(Component.literal("Зелье из котла: задето существ — " + affected)
+        player.sendOverlayMessage(Component.translatable("bal.alchemy.cauldron", affected)
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
@@ -403,7 +477,7 @@ public class AlchemyEvents {
     public void onEnderPearl(EntityTeleportEvent.EnderPearl event) {
         if (event.getPlayer().hasEffect(ServerBalance.ANTI_TELEPORT)) {
             event.setCanceled(true);
-            event.getPlayer().sendOverlayMessage(Component.literal("Анти-телепорт: рывок заблокирован")
+            event.getPlayer().sendOverlayMessage(Component.translatable("bal.alchemy.anti_teleport")
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
     }

@@ -43,8 +43,9 @@ public class CombatEvents {
         player.getFoodData().setFoodLevel(Math.max(0, Math.min(20, food)));
         player.getFoodData().setSaturation(0.0F);
 
-        player.sendOverlayMessage(Component.literal("Болезнь воскрешения: HP " + Math.round(player.getHealth())
-                + ", голод " + player.getFoodData().getFoodLevel()).withStyle(ChatFormatting.RED));
+        player.sendOverlayMessage(Component.translatable("bal.combat.respawn",
+                Math.round(player.getHealth()), player.getFoodData().getFoodLevel())
+                .withStyle(ChatFormatting.RED));
     }
 
     @SubscribeEvent
@@ -109,15 +110,15 @@ public class CombatEvents {
             long left = (readyAt - now) / 20L;
             ServerBalance.PlayerState state = ServerBalance.PlayerState.of(player);
             state.pendingTotemDeath = true;
-            player.sendOverlayMessage(Component.literal("Болезнь тотема: тотем сгорел! Осталось "
-                    + (left / 60) + ":" + String.format("%02d", left % 60)).withStyle(ChatFormatting.DARK_RED));
+            player.sendOverlayMessage(Component.translatable("bal.combat.totem_burned",
+                    (left / 60) + ":" + String.format("%02d", left % 60)).withStyle(ChatFormatting.DARK_RED));
         } else {
             player.setData(ServerBalance.TOTEM_READY_AT.get(), now + cooldownTicks);
             // Таймер болезни тотема показывается эффектом (иконка: тотем с красными глазами).
             player.addEffect(new MobEffectInstance(ServerBalance.TOTEM_SICKNESS,
                     cooldownTicks, 0, false, true, true));
-            player.sendOverlayMessage(Component.literal("Тотем спас вас. Следующий сработает через "
-                    + (cooldownTicks / 20 / 60) + " мин.").withStyle(ChatFormatting.GOLD));
+            player.sendOverlayMessage(Component.translatable("bal.combat.totem_saved",
+                    cooldownTicks / 20 / 60).withStyle(ChatFormatting.GOLD));
         }
     }
 
@@ -134,7 +135,7 @@ public class CombatEvents {
         if (state.pendingTotemDeath) {
             state.pendingTotemDeath = false;
             if (player instanceof ServerPlayer serverPlayer && player.isAlive()) {
-                player.sendOverlayMessage(Component.literal("Болезнь тотема: спасения не будет.")
+                player.sendOverlayMessage(Component.translatable("bal.combat.totem_no_save")
                         .withStyle(ChatFormatting.DARK_RED));
                 serverPlayer.kill(serverPlayer.level());
             }
