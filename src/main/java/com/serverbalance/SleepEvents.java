@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
+import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 
 /** Sleep restrictions: armor, cooldown between nights, daytime sleep, hunger cost on wake up. */
 public class SleepEvents {
@@ -77,6 +78,26 @@ public class SleepEvents {
             }
         }
         return false;
+    }
+
+    /**
+     * Не пропускать время при сне днём: если allow_day включён и игрок спит
+     * днём в Оверворлде — отменяем сдвиг времени (ClockAdjustment). Ночь по-прежнему
+     * пропускается как обычно.
+     */
+    @SubscribeEvent
+    public void onSleepFinishedTime(SleepFinishedTimeEvent event) {
+        if (!BalanceConfig.bool("sleep", "enabled")
+                || !BalanceConfig.bool("sleep", "allow_day")) {
+            return;
+        }
+        Level level = event.getLevel() instanceof Level lvl ? lvl : null;
+        if (level == null || !Level.OVERWORLD.equals(level.dimension())) {
+            return;
+        }
+        if (!level.isDarkOutside()) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent
