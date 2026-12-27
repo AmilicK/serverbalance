@@ -104,5 +104,10 @@
   "bal.end_void.rescued": "Rescued from the End void: teleported to Y=1488 in the Overworld.",
   "bal.end_void.elytra_broken": "Elytra broke from the fall!",
   "sbal.module.end_void": "End void rescue",
-  "sbal.module.desc.end_void": "Teleport to Y=1488 on void fall, elytra break"
+  "sbal.module.desc.end_void": "Teleport to Y=1488 on void fall, elytra break",
+  "sbal.module.grave": "Death grave",
+  "sbal.module.desc.grave": "Items go into a grave at the death spot instead of dropping",
+  "bal.grave.created": "Your items have been saved in a grave here.",
+  "bal.grave.taken": "You took the items from %1$s's grave.",
+  "bal.grave.inventory_full": "Inventory is full, some items spilled on the ground."
 }

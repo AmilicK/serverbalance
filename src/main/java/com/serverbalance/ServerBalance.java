@@ -7,16 +7,22 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,6 +30,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import com.serverbalance.beacon.BeaconPotionAccess;
 import com.serverbalance.beacon.BeaconPotionItemHandler;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
@@ -51,8 +58,18 @@ public class ServerBalance {
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
     public static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES =
             DeferredRegister.create(Registries.FEATURE_TYPE, MODID);
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<? extends Feature>> LIMINAL_DECOR =
             FEATURE_TYPES.register("liminal_decor", () -> LiminalDecorFeature.CODEC);
+
+    public static final DeferredHolder GRAVE = ENTITY_TYPES.register("grave",
+            () -> EntityType.Builder.of(GraveEntity::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .fireImmune()
+                    .noSummon()
+                    .build((ResourceKey) ResourceKey.create(Registries.ENTITY_TYPE,
+                            Identifier.fromNamespaceAndPath(MODID, "grave"))));
 
     public static final DeferredItem<Item> ALCHEMIST_BELT = ITEMS.registerItem("alchemist_belt", Item::new,
             props -> props.stacksTo(1).rarity(Rarity.UNCOMMON)
@@ -89,6 +106,7 @@ public class ServerBalance {
 
     public ServerBalance(IEventBus modBus, ModContainer container) {
         ITEMS.register(modBus);
+        ENTITY_TYPES.register(modBus);
         modBus.addListener(this::registerCapabilities);
         EFFECTS.register(modBus);
         ATTACHMENTS.register(modBus);
@@ -103,6 +121,7 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new NetherEvents());
         NeoForge.EVENT_BUS.register(new ShieldCooldownEvents());
         NeoForge.EVENT_BUS.register(new EndVoidRescueEvents());
+        NeoForge.EVENT_BUS.register(new GraveEvents());
         NeoForge.EVENT_BUS.register(new HallucinationEvents());
         NeoForge.EVENT_BUS.register(new MendingEvents());
         NeoForge.EVENT_BUS.register(new DropsEvents());
@@ -114,8 +133,16 @@ public class ServerBalance {
             NeoForge.EVENT_BUS.register(new UpdateChecker());
             NeoForge.EVENT_BUS.register(new InvisibilityArmorEvents());
             NeoForge.EVENT_BUS.register(new PouchTooltipEvent());
+            NeoForge.EVENT_BUS.register(new GraveRendererRegistry());
         }
         NeoForge.EVENT_BUS.register(new WanderingTraderBuying());
+    }
+
+    @SubscribeEvent
+    public void onEntityAttributeCreation(EntityAttributeCreationEvent event) {
+        event.put(((EntityType<GraveEntity>) ServerBalance.GRAVE.get()), AttributeSupplier.builder()
+                .add(Attributes.MAX_HEALTH, 20.0D)
+                .build());
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {

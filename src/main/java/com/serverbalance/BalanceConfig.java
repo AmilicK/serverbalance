@@ -287,6 +287,10 @@ public final class BalanceConfig {
         bool(endVoid, "enabled", true, "Включить механику");
         integer(endVoid, "rescue_y", 1488, 0, 256, "Высота спасения в Оверворлде (Y)");
 
+        Module grave = module("grave", "Гробница при смерти");
+        bool(grave, "enabled", true, "Включить механику");
+        integer(grave, "lifetime_ticks", 0, 0, 240000, "Жизнь гробницы в тиках (0 = вечно)");
+
         Module updater = module("updater", "Проверка обновлений мода на GitHub при запуске сервера");
         bool(updater, "enabled", true, "Проверять обновления при старте сервера и уведомлять опов в чате");
     }

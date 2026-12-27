@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public class UpdateChecker {
 
     /** Текущая версия мода — поднимается вместе с gradle.properties. */
-    public static final String CURRENT_VERSION = "1.0.9";
+    public static final String CURRENT_VERSION = "1.0.10";
 
     private static final String RELEASES_API = "https://api.github.com/repos/AmilicK/serverbalance/releases/latest";
     private static final Pattern TAG = Pattern.compile("\"tag_name\"\\s*:\\s*\"v?(\\d+\\.\\d+\\.\\d+)\"");
