@@ -52,7 +52,7 @@
   "sbal.module.totem": "Totem sickness",
   "sbal.module.desc.totem": "Cooldown; re-activation burns the totem without saving",
   "sbal.module.shield": "Shields",
-  "sbal.module.desc.shield": "Partial absorption, netherite upgrade, parry",
+  "sbal.module.desc.shield": "Partial absorption, netherite upgrade, parry, cooldown after release",
   "sbal.module.sleep": "Sleep limits",
   "sbal.module.desc.sleep": "Armor, hunger cost, cooldown, daytime sleep",
   "sbal.module.elytra": "Elytra",
@@ -68,7 +68,7 @@
   "sbal.module.mending": "Mending removal",
   "sbal.module.desc.mending": "Mending removed; repair potion from phantom membrane",
   "sbal.module.nether": "Nether heights",
-  "sbal.module.desc.nether": "Debuffs and damage above Y=128",
+  "sbal.module.desc.nether": "Debuffs, damage and portal ban above Y=128",
   "sbal.module.liminal": "Liminal dimension",
   "sbal.module.desc.liminal": "Hallucinations after sleep; \"the Liminal\" dimension",
   "sbal.module.updater": "Update checker",
@@ -99,5 +99,10 @@
   "bal.pouch.empty": "Potion Pouch is empty",
   "bal.pouch.drink_last": "Drank last potion from pouch",
   "bal.pouch.drink_first": "Drank first potion from pouch",
-  "bal.pouch.no_potions": "Potion Pouch is empty"
+  "bal.pouch.no_potions": "Potion Pouch is empty",
+  "bal.shield.cooldown": "Shield on cooldown: %1$s sec left.",
+  "bal.end_void.rescued": "Rescued from the End void: teleported to Y=1488 in the Overworld.",
+  "bal.end_void.elytra_broken": "Elytra broke from the fall!",
+  "sbal.module.end_void": "End void rescue",
+  "sbal.module.desc.end_void": "Teleport to Y=1488 on void fall, elytra break"
 }

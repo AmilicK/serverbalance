@@ -7,7 +7,8 @@
     "BeaconBlockEntityMixin",
     "BeaconMenuMixin",
     "BlockEntityMixin",
-    "RecipeMapMixin"
+    "RecipeMapMixin",
+    "AnvilCostLimitMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessor",

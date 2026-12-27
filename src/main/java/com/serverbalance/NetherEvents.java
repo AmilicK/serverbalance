@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * Nether altitude hazard: above the configured Y the player may not build, is held
@@ -84,6 +85,21 @@ public class NetherEvents {
                 player.sendOverlayMessage(Component.translatable("bal.nether.height_build", height)
                         .withStyle(ChatFormatting.RED));
             }
+        }
+    }
+
+    /** Запрет зажигать порталы выше настроенной высоты в Аду. */
+    @SubscribeEvent
+    public void onPortalSpawn(BlockEvent.PortalSpawnEvent event) {
+        if (!BalanceConfig.bool("nether", "enabled") || !BalanceConfig.bool("nether", "no_portals")) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel level) || !Level.NETHER.equals(level.dimension())) {
+            return;
+        }
+        int height = BalanceConfig.integer("nether", "height");
+        if (event.getPos().getY() >= height) {
+            event.setCanceled(true);
         }
     }
 }

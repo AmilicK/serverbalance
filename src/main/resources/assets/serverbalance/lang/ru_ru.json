@@ -52,7 +52,7 @@
   "sbal.module.totem": "Болезнь тотема",
   "sbal.module.desc.totem": "Кулдаун; повторное срабатывание сжигает тотем",
   "sbal.module.shield": "Щиты",
-  "sbal.module.desc.shield": "Неполное поглощение, апгрейд, парирование",
+  "sbal.module.desc.shield": "Неполное поглощение, апгрейд, парирование, кулдаун после отжатия",
   "sbal.module.sleep": "Ограничение сна",
   "sbal.module.desc.sleep": "Броня, сытость, кулдаун, сон днём",
   "sbal.module.elytra": "Элитры",
@@ -68,7 +68,7 @@
   "sbal.module.mending": "Снятие починки",
   "sbal.module.desc.mending": "Чар починки убран; зелье починки",
   "sbal.module.nether": "Ад на высоте",
-  "sbal.module.desc.nether": "Дебаффы и урон выше 128",
+  "sbal.module.desc.nether": "Дебаффы, урон и запрет порталов выше 128",
   "sbal.module.liminal": "Лиминальное измерение",
   "sbal.module.desc.liminal": "Галлюцинации после сна; Изнаначало",
   "sbal.module.updater": "Проверка обновлений",
@@ -99,5 +99,10 @@
   "bal.pouch.empty": "Мешочек пуст",
   "bal.pouch.drink_last": "Выпито последнее зелье из мешочка",
   "bal.pouch.drink_first": "Выпито первое зелье из мешочка",
-  "bal.pouch.no_potions": "В мешочке нет зелий"
+  "bal.pouch.no_potions": "В мешочке нет зелий",
+  "bal.shield.cooldown": "Щит на отдыхе: ещё %1$s сек.",
+  "bal.end_void.rescued": "Спасение из пустоты Края: телепорт на Y=1488 в Оверворлд.",
+  "bal.end_void.elytra_broken": "Элитры сломались от падения!",
+  "sbal.module.end_void": "Спасение из пустоты Края",
+  "sbal.module.desc.end_void": "Телепорт на Y=1488 при падении в пустоту, элитры ломаются"
 }

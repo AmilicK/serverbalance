@@ -186,6 +186,7 @@ public final class BalanceConfig {
         dbl(shield, "upgraded_absorption", 0.85, 0.0, 1.0, "Доля поглощения улучшенного щита");
         integer(shield, "parry_window_ticks", 10, 0, 100, "Окно парирования после поднятия щита (10 тиков = 0.5 с)");
         dbl(shield, "parry_absorption", 1.0, 0.0, 1.0, "Доля поглощения во время парирования");
+        integer(shield, "cooldown_ticks", 100, 0, 600, "Кулдаун щита после отжатия в тиках (100 = 5 секунд)");
 
         Module sleep = module("sleep", "Ограничение сна: броня, сытость, кулдаун, сон днём");
         bool(sleep, "enabled", true, "Включить механику");
@@ -270,6 +271,7 @@ public final class BalanceConfig {
         integer(nether, "clamp_hp", 1, 0, 20, "HP, до которого ограничивается игрок на высоте (0 = не ограничивать)");
         dbl(nether, "damage_per_second", 0.0, 0.0, 20.0, "Урон в секунду на высоте (0 = без урона, по умолчанию)");
         integer(nether, "effect_refresh_ticks", 40, 20, 200, "Длительность обновления эффектов в тиках");
+        bool(nether, "no_portals", true, "Запретить зажигать порталы выше этой высоты в Аду");
 
         Module liminal = module("liminal", "Лиминальное измерение «Изнаначало»: галлюцинации после сна и провал в другой мир");
         bool(liminal, "enabled", true, "Включить механику");
@@ -280,6 +282,10 @@ public final class BalanceConfig {
         bool(liminal, "darkness", true, "Тьма во время галлюцинаций");
         bool(liminal, "sounds", true, "Жуткие звуки и сердцебиение во время галлюцинаций");
         integer(liminal, "liminal_return_ticks", 0, 0, 120000, "Авто-возврат из Изнаначала через N тиков (0 = только командой)");
+
+        Module endVoid = module("end_void", "Спасение из пустоты Края: телепорт на Y=1488 в Оверворлд, элитры ломаются");
+        bool(endVoid, "enabled", true, "Включить механику");
+        integer(endVoid, "rescue_y", 1488, 0, 256, "Высота спасения в Оверворлде (Y)");
 
         Module updater = module("updater", "Проверка обновлений мода на GitHub при запуске сервера");
         bool(updater, "enabled", true, "Проверять обновления при старте сервера и уведомлять опов в чате");

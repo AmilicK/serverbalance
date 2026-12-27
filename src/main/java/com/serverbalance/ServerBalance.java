@@ -101,6 +101,8 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new AlchemyEvents());
         NeoForge.EVENT_BUS.register(new BossEvents());
         NeoForge.EVENT_BUS.register(new NetherEvents());
+        NeoForge.EVENT_BUS.register(new ShieldCooldownEvents());
+        NeoForge.EVENT_BUS.register(new EndVoidRescueEvents());
         NeoForge.EVENT_BUS.register(new HallucinationEvents());
         NeoForge.EVENT_BUS.register(new MendingEvents());
         NeoForge.EVENT_BUS.register(new DropsEvents());
