@@ -144,6 +144,8 @@ public final class Lang {
         put("sbal.module.desc.pearl_clip_guard", "Отменяет телепорт эндер-жемчугом в тесном зазоре или вплотную к двери, люку или полублоку");
         put("sbal.module.lava_air", "Запас лёгких под лавой");
         put("sbal.module.desc.lava_air", "Под лавой, как и под водой, тратится запас воздуха");
+        put("sbal.module.riptide_exhaustion", "Усталость от рывка трезубца");
+        put("sbal.module.desc.riptide_exhaustion", "Рывок счаром Тягун тратит сытость и накладывает паузу перед следующим");
         put("sbal.module.poor_sleep", "Poor sleep");
         put("sbal.module.desc.poor_sleep", "Sleep under open sky or in the dark does not count as rest (phantoms/insomnia counter not reset)");
         put("bal.sleep.poor_quality", "Ваш сон будет некачественный");

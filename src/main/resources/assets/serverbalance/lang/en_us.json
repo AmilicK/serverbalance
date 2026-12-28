@@ -150,5 +150,7 @@
   "sbal.module.pearl_clip_guard": "Ender Pearl Clip Guard",
   "sbal.module.desc.pearl_clip_guard": "Cancels ender pearl teleport into a tight gap or right next to a door, trapdoor or slab",
   "sbal.module.lava_air": "Lava Air Supply",
-  "sbal.module.desc.lava_air": "Air supply decreases while in lava, like in water"
+  "sbal.module.desc.lava_air": "Air supply decreases while in lava, like in water",
+  "sbal.module.riptide_exhaustion": "Riptide Exhaustion",
+  "sbal.module.desc.riptide_exhaustion": "Ripting with a trident costs hunger and adds a cooldown before the next launch"
 }

@@ -11,7 +11,8 @@
     "AnvilCostLimitMixin",
     "VillagerProfessionGateMixin",
     "WorkAtPoiRestockMixin",
-    "LavaAirSupplyMixin"
+    "LavaAirSupplyMixin",
+    "RiptideExhaustionMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessor",

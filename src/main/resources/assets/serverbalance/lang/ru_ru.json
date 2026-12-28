@@ -150,5 +150,7 @@
   "sbal.module.pearl_clip_guard": "Защита от клипа эндер-жемчугом",
   "sbal.module.desc.pearl_clip_guard": "Отменяет телепорт эндер-жемчугом в тесном зазоре или вплотную к двери, люку или полублоку",
   "sbal.module.lava_air": "Запас лёгких под лавой",
-  "sbal.module.desc.lava_air": "Под лавой, как и под водой, тратится запас воздуха"
+  "sbal.module.desc.lava_air": "Под лавой, как и под водой, тратится запас воздуха",
+  "sbal.module.riptide_exhaustion": "Усталость от рывка трезубца",
+  "sbal.module.desc.riptide_exhaustion": "Рывок счаром Тягун тратит сытость и накладывает паузу перед следующим"
 }
