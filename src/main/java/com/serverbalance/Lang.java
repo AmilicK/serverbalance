@@ -148,6 +148,10 @@ public final class Lang {
         put("sbal.module.desc.riptide_exhaustion", "Рывок счаром Тягун тратит сытость и накладывает паузу перед следующим");
         put("sbal.module.crowd", "Crowd (cramming)");
         put("sbal.module.desc.crowd", "More than 4 mobs in one block: loot drops at 10% chance, friendly mobs cannot breed, chickens do not lay eggs");
+        put("sbal.module.villager_poi_cleanup", "Villager POI cleanup");
+        put("sbal.module.desc.villager_poi_cleanup", "Clears stuck HOME/JOB_SITE memories of villagers when the bed or job site is in another dimension or unreachable");
+        put("sbal.module.ghost_block_resync", "Ghost block resync");
+        put("sbal.module.desc.ghost_block_resync", "Sends block update packets to players when the server cancels block breaking, fixing ghost/invisible blocks");
         put("sbal.module.chunk_spawn_limit", "Лимит спавна мобов в чанке");
         put("sbal.module.desc.chunk_spawn_limit", "Если за день в чанке убито >100 мобов одного типа, они перестают спавниться в чанке и соседних на 3 дня");
         put("sbal.module.poor_sleep", "Poor sleep");

@@ -390,6 +390,19 @@ public final class BalanceConfig {
         bool(cr, "stop_breeding", true, "Дружелюбные мобы не могут размножаться в тесноте");
         bool(cr, "chicken_eggs", true, "Курицы не несут яйца в тесноте");
 
+        Module vpc = module("villager_poi_cleanup", "Очистка зависших привязок жителей (кровать/рабочее место)");
+        bool(vpc, "enabled", true, "Включить механику");
+        integer(vpc, "interval_ticks", 4800, 100, 144000, "Период проверки привязок в тиках (4800 = 4 игровых минуты)");
+        integer(vpc, "radius_blocks", 64, 8, 512, "Радиус, внутри которого привязка считается актуальной (блоки)");
+        bool(vpc, "clear_home", true, "Стирать привязку кровати (HOME), если она недостижима");
+        bool(vpc, "clear_job", true, "Стирать привязку рабочего места (JOB_SITE), если оно недостижимо");
+
+        Module gbr = module("ghost_block_resync", "Синхронизация блоков после отмены ломания (фикс призрачных блоков)");
+        bool(gbr, "enabled", true, "Включить механику");
+        integer(gbr, "radius_blocks", 48, 8, 256, "Радиус уведомления игроков о синхронизации блока (блоки)");
+        bool(gbr, "notify_breaker", true, "Присылать обновление игроку, который ломал блок");
+        bool(gbr, "resync_neighbors", true, "Также слать обновление для шести соседних блоков");
+
         Module updater = module("updater", "Проверка обновлений мода на GitHub при запуске сервера");
         bool(updater, "enabled", true, "Проверять обновления при старте сервера и уведомлять опов в чате");
     }
