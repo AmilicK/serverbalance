@@ -63,7 +63,7 @@ public class ChunkSpawnLimitEvents {
         ServerLevel level = (ServerLevel) mob.level();
         BlockPos mp = BlockPos.containing(mob.getX(), mob.getY(), mob.getZ());
         ChunkPos pos = new ChunkPos(mp.getX() >> 4, mp.getZ() >> 4);
-        long currentDay = dayNum(level);
+        long currentDay = ChunkSpawnLimit.dayNum(level);
         if (ChunkSpawnLimit.get().isBlocked(level, pos, mob.getType(), currentDay)) {
             event.setSpawnCancelled(true);
         }
@@ -101,7 +101,7 @@ public class ChunkSpawnLimitEvents {
     }
 
     private static void announceIfBlocked(ServerPlayer player, ServerLevel level, ChunkPos pos) {
-        long currentDay = dayNum(level);
+        long currentDay = ChunkSpawnLimit.dayNum(level);
         var names = ChunkSpawnLimit.get().blockedTypes(level, pos, currentDay);
         if (names.isEmpty()) {
             return;
@@ -117,7 +117,5 @@ public class ChunkSpawnLimitEvents {
         player.sendSystemMessage(msg);
     }
 
-    private static long dayNum(ServerLevel level) {
-        return Math.floorDiv(level.getServer().getTickCount(), 24000L);
-    }
+
 }

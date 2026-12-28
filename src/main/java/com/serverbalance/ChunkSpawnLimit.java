@@ -101,6 +101,8 @@ public final class ChunkSpawnLimit {
         if (st.dirty && srv.getTickCount() - st.lastSaveTick >= SAVE_INTERVAL_TICKS) {
             st.write();
         }
+        long currentDay = dayNum(srv.overworld());
+        st.prune(currentDay);
     }
 
     public boolean enabled() {
@@ -300,7 +302,22 @@ public final class ChunkSpawnLimit {
         this.dirty = true;
     }
 
-    private static long dayNum(ServerLevel level) {
+    // ---------------------------------------------------------------------------------------------
+    // Очистка застаревшего состояния (чтобы карты не росли бесконечно)
+    // ---------------------------------------------------------------------------------------------
+
+    private void prune(long currentDay) {
+        long removed = 0;
+        // Убийства нужны только для текущего дня — старые записи дня больше не влияют на лимит.
+        removed += dayKills.entrySet().removeIf(e -> Long.parseLong(e.getKey().substring(e.getKey().lastIndexOf(":") + 1)) < currentDay) ? 1 : 0;
+        // Блокировки с истёкшим сроком больше не проверяются — удаляем.
+        removed += blockedUntil.entrySet().removeIf(e -> e.getValue() <= currentDay) ? 1 : 0;
+        if (removed > 0) {
+            dirty = true;
+        }
+    }
+
+    public static long dayNum(ServerLevel level) {
         return Math.floorDiv(level.getServer().getTickCount(), DAY_TICKS);
     }
 

@@ -3,7 +3,6 @@ package com.serverbalance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.chicken.Chicken;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -25,7 +24,7 @@ public class CrowdEvents {
     }
 
     /** Сколько мобов (не игроков) стоит в том же блоке, что и сущность. */
-    public static int mobsInBlock(Entity entity, Level level) {
+    private static int mobsInBlock(Entity entity, Level level) {
         AABB box = new AABB(
                 Math.floor(entity.getX()), Math.floor(entity.getY()), Math.floor(entity.getZ()),
                 Math.floor(entity.getX()) + 1.0, Math.floor(entity.getY()) + 1.0, Math.floor(entity.getZ()) + 1.0);
@@ -33,7 +32,7 @@ public class CrowdEvents {
     }
 
     /** Теснота: в блоке больше max_per_block мобов (включая саму сущность). */
-    public static boolean isCrowded(Entity entity, Level level) {
+    private static boolean isCrowded(Entity entity, Level level) {
         return mobsInBlock(entity, level) > BalanceConfig.integer("crowd", "max_per_block");
     }
 

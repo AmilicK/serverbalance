@@ -40,7 +40,6 @@ import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.phys.AABB;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import net.minecraft.nbt.NbtOps;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.brewing.PotionBrewEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
@@ -62,7 +61,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public class AlchemyEvents {
 
     private static final String POUCH_CONTENTS = "serverbalance:contents";
-    private static final int POUCH_CAPACITY = 16;
 
     // ---------------------------------------------------------------------------------------------
     // Helpers

@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -145,11 +144,7 @@ public class RicochetEvents {
 
         tag.putInt(TAG_REMAINING, remaining - 1);
 
-        double baseDamage = tag.getDouble("sb_ricochet_damage").orElse(0.0);
-        if (baseDamage <= 0.0) {
-            baseDamage = BalanceConfig.dbl("ricochet", "base_damage");
-        }
-        double damage = baseDamage * Math.pow(decay, bounce);
+        double damage = BalanceConfig.dbl("ricochet", "base_damage") * Math.pow(decay, bounce);
 
         Entity shooter = arrow.getEffectSource();
         next.hurtServer(sl, sl.damageSources().arrow(arrow, shooter), (float) damage);
