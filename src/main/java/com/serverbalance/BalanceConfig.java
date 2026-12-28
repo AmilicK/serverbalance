@@ -285,7 +285,7 @@ public final class BalanceConfig {
 
         Module endVoid = module("end_void", "Спасение из пустоты Края: телепорт на Y=1488 в Оверворлд, элитры ломаются");
         bool(endVoid, "enabled", true, "Включить механику");
-        integer(endVoid, "rescue_y", 1488, 0, 256, "Высота спасения в Оверворлде (Y)");
+        integer(endVoid, "rescue_y", 1488, 0, 4096, "Высота спасения в Оверворлде (Y)");
 
         Module grave = module("grave", "Гробница при смерти");
         bool(grave, "enabled", true, "Включить механику");

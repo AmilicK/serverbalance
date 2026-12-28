@@ -135,5 +135,11 @@
   "bal.villager.need_work": "нужна работа",
   "bal.villager.need_walk": "нужна прогулка",
   "bal.villager.need_social": "нужно общение",
-  "bal.villager.need_sky": "нужно небо"
+  "bal.villager.need_sky": "нужно небо",
+  "sbal.show.heat_none": "Нет вклада игроков в нагрев за последнюю минуту.",
+  "sbal.show.heat_player": "Тепло игрока {0}: {1} за эту минуту",
+  "sbal.cmd.heat_added": "Тепло +{0}; global_penalty = {1}",
+  "sbal.cmd.villager_ready": "Житель {0} готов обновлять торги.",
+  "sbal.err.villager_not_found": "Рядом с этим игроком нет жителя.",
+  "bal.villager.trade_open": "Этот житель ещё не будет торговать: {0}"
 }

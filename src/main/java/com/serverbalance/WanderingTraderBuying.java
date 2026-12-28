@@ -70,11 +70,18 @@ public class WanderingTraderBuying {
             return;
         }
 
+        if (event.loadedFromDisk()) {
+            return; // офферы уже сохранены в NBT торговца
+        }
+        if (trader.getPersistentData().getBoolean("sb:trader_offers_added").orElse(false)) {
+            return;
+        }
         MerchantOffers offers = trader.getOffers();
         if (offers == null) {
             return;
         }
 
+        trader.getPersistentData().putBoolean("sb:trader_offers_added", true);
         for (Item junk : JUNK_ITEMS) {
             int qty = 16 + RANDOM.nextInt(49); // 16..64
 

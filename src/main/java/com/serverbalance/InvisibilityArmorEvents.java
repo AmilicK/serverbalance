@@ -1,7 +1,9 @@
 package com.serverbalance;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
-import net.minecraft.core.component.DataComponents;
+import java.util.UUID;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -23,12 +25,19 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * Если на игроке полный комплект брони с этим зачарованием и он зажат Shift (приседает),
  * на него накладывается эффект Невидимости. Как только игрок встаёт или снимает хоть одну
  * часть брони — невидимость пропадает.
+ *
+ * <p>Важно: эффект накладывается и снимается только этим классом — зелье невидимости игрока
+ * не трогается. Работает только на логическом сервере (регистрируется в общем блоке
+ * ServerBalance, а не в клиентском).
  */
 public class InvisibilityArmorEvents {
 
     private static final EquipmentSlot[] ARMOR_SLOTS = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
+
+    /** Время последнего наложения нашего эффекта невидимости по UUID игрока. */
+    private static final Map<UUID, Long> APPLIED_AT = new HashMap<>();
 
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
@@ -42,14 +51,20 @@ public class InvisibilityArmorEvents {
 
         boolean fullSet = hasFullInvisibilityArmor(player);
         boolean sneaking = player.getPose() == Pose.CROUCHING;
+        long now = player.level().getGameTime();
 
         if (fullSet && sneaking) {
-            if (!player.hasEffect(MobEffects.INVISIBILITY)) {
+            Long last = APPLIED_AT.get(player.getUUID());
+            if (last == null || now - last > 1L) {
                 player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20, 0,
-                        false, false, true));
+                        true, false, true));
+                APPLIED_AT.put(player.getUUID(), now);
             }
         } else {
-            player.removeEffect(MobEffects.INVISIBILITY);
+            Long last = APPLIED_AT.remove(player.getUUID());
+            if (last != null && player.hasEffect(MobEffects.INVISIBILITY)) {
+                player.removeEffect(MobEffects.INVISIBILITY);
+            }
         }
     }
 
@@ -69,7 +84,7 @@ public class InvisibilityArmorEvents {
             if (stack.isEmpty()) {
                 return false;
             }
-            ItemEnchantments enchantments = stack.get(DataComponents.ENCHANTMENTS);
+            ItemEnchantments enchantments = stack.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
             if (enchantments == null || enchantments.getLevel(invisHold) < 1) {
                 return false;
             }

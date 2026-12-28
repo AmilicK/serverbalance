@@ -1,19 +1,34 @@
 package com.serverbalance;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-import net.minecraft.core.BlockPos;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Модуль villager_routine — рутина жителя перед обновлением торгов и сменой профессии.
@@ -22,13 +37,78 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * поспал, поработал на станции, прошёл более walk_min_blocks блоков, пообщался с другим
  * жителем и увидел небо. Флаги сбрасываются в начале каждого нового дня.
  * Смена профессии разрешена только если за день был сон (profession_change_after_sleep).
+ *
+ * <p>Состояние жителя (флаги дня) сохраняется в {@code <мир>/serverbalance_villager.json},
+ * чтобы пережить перезапуск сервера.
  */
 public final class VillagerLifeGate {
 
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Map<UUID, VillagerData> STATES = new HashMap<>();
+    private static Path file;
+    private static MinecraftServer server;
+    private static long lastSaveTick;
 
     public static VillagerData of(Villager villager) {
         return STATES.computeIfAbsent(villager.getUUID(), id -> new VillagerData());
+    }
+
+    public static void load(MinecraftServer srv) {
+        server = srv;
+        file = srv.getWorldPath(LevelResource.ROOT).resolve("serverbalance_villager.json");
+        STATES.clear();
+        if (file != null && Files.exists(file)) {
+            try {
+                JsonObject root = JsonParser.parseString(
+                        Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+                for (Map.Entry<String, JsonElement> e : root.entrySet()) {
+                    VillagerData st = new VillagerData();
+                    JsonObject o = e.getValue().getAsJsonObject();
+                    st.day = o.get("day").getAsLong();
+                    st.slept = o.get("slept").getAsBoolean();
+                    st.worked = o.get("worked").getAsBoolean();
+                    st.walked = o.get("walked").getAsBoolean();
+                    st.socialized = o.get("socialized").getAsBoolean();
+                    st.sky = o.get("sky").getAsBoolean();
+                    st.walkDist = o.get("walk_dist").getAsDouble();
+                    STATES.put(UUID.fromString(e.getKey()), st);
+                }
+            } catch (Exception ex) {
+                ServerBalance.LOGGER.error("villager_routine: failed to read {}", file, ex);
+            }
+        }
+        lastSaveTick = srv.getTickCount();
+    }
+
+    public static void saveNow() {
+        if (file == null || STATES.isEmpty()) {
+            return;
+        }
+        try {
+            JsonObject root = new JsonObject();
+            for (Map.Entry<UUID, VillagerData> e : STATES.entrySet()) {
+                VillagerData st = e.getValue();
+                JsonObject o = new JsonObject();
+                o.addProperty("day", st.day);
+                o.addProperty("slept", st.slept);
+                o.addProperty("worked", st.worked);
+                o.addProperty("walked", st.walked);
+                o.addProperty("socialized", st.socialized);
+                o.addProperty("sky", st.sky);
+                o.addProperty("walk_dist", st.walkDist);
+                root.add(e.getKey().toString(), o);
+            }
+            if (file.getParent() != null) {
+                Files.createDirectories(file.getParent());
+            }
+            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+            Files.writeString(tmp, GSON.toJson(root) + System.lineSeparator(), StandardCharsets.UTF_8);
+            Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            lastSaveTick = server.getTickCount();
+        } catch (Exception ex) {
+            ServerBalance.LOGGER.error("villager_routine: failed to save {}", file, ex);
+        }
     }
 
     /** Вызывается каждый тик для каждого жителя (из EntityTickEvent.Post). */
@@ -166,6 +246,47 @@ public final class VillagerLifeGate {
             sky = false;
             walkDist = 0.0;
             lastPos = net.minecraft.world.phys.Vec3.ZERO;
+        }
+    }
+
+    /** Сохранять состояние каждые 5 минут. */
+    @SubscribeEvent
+    public void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 6000 != 0) {
+            return;
+        }
+        saveNow();
+    }
+
+    @SubscribeEvent
+    public void onServerAboutToStart(ServerAboutToStartEvent event) {
+        load(event.getServer());
+    }
+
+    @SubscribeEvent
+    public void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        saveNow();
+    }
+
+    @SubscribeEvent
+    public void onInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) {
+            return;
+        }
+        Entity target = event.getTarget();
+        if (!(target instanceof Villager villager)) {
+            return;
+        }
+        if (!BalanceConfig.bool("villager_routine", "enabled")) {
+            return;
+        }
+        if (VillagerLifeGate.canRestock(villager)) {
+            return;
+        }
+        Component reason = VillagerLifeGate.missingReason(villager, (ServerPlayer) event.getEntity());
+        if (reason != null) {
+            event.getEntity().sendSystemMessage(reason);
+            event.setCanceled(true);
         }
     }
 

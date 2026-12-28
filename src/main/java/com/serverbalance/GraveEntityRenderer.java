@@ -31,7 +31,7 @@ public class GraveEntityRenderer extends LivingEntityRenderer<GraveEntity, Avata
     }
 
     private static PlayerModel createModel(EntityRendererProvider.Context ctx) {
-        EntityModelSet set = new EntityModelSet(Map.of(LAYER, LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 0, 0)));
+        EntityModelSet set = new EntityModelSet(Map.of(LAYER, LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64)));
         ModelPart root = set.bakeLayer(LAYER);
         return new PlayerModel(root, false);
     }

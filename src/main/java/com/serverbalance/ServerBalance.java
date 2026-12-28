@@ -131,12 +131,13 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new BlockCheeseEvents());
         NeoForge.EVENT_BUS.register(new VillagerLifeGate());
         NeoForge.EVENT_BUS.register(this);
+        // Server-side: invisibility armor (works only on logical server) + update checker.
+        NeoForge.EVENT_BUS.register(new InvisibilityArmorEvents());
+        NeoForge.EVENT_BUS.register(new UpdateChecker());
         // Beacon potion HUD is drawn client-side only. The guard keeps BeaconHudRenderer
         // (and the client classes it references) from ever loading on a dedicated server.
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             NeoForge.EVENT_BUS.register(new BeaconHudRenderer());
-            NeoForge.EVENT_BUS.register(new UpdateChecker());
-            NeoForge.EVENT_BUS.register(new InvisibilityArmorEvents());
             NeoForge.EVENT_BUS.register(new PouchTooltipEvent());
             GraveRendererRegistry.register(modBus);
         }

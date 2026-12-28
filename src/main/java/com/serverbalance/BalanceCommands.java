@@ -118,10 +118,24 @@ public class BalanceCommands {
                                 .executes(ctx -> hallucinateCmd(ctx.getSource(),
                                         StringArgument.getString(ctx, "target")))))
                 .then(Commands.literal("heat")
+                        .then(Commands.literal("status")
+                                .executes(ctx -> heatStatus(ctx.getSource())))
                         .then(Commands.literal("cool")
                                 .then(Commands.argument("amount", StringArgument.word())
                                         .executes(ctx -> heatCool(ctx.getSource(),
+                                                StringArgument.getString(ctx, "amount")))))
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("amount", StringArgument.word())
+                                        .executes(ctx -> heatAdd(ctx.getSource(),
                                                 StringArgument.getString(ctx, "amount"))))))
+                .then(Commands.literal("villager")
+                        .then(Commands.argument("target", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+                                    suggestOnlinePlayers(server, builder);
+                                    return builder.buildFuture();
+                                }))
+                                .executes(ctx -> villagerStatus(ctx.getSource(),
+                                        StringArgument.getString(ctx, "target")))))
                 .then(Commands.literal("reload").executes(ctx -> reload(ctx.getSource())));
     }
 
@@ -317,6 +331,96 @@ public class BalanceCommands {
         ThreatState.coolByAmount(amount);
         source.sendSuccess(() -> Lang.t(source, "sbal.cmd.heat_cooled",
                 ThreatState.fmt(amount), ThreatState.fmt(st.baseHeat())).withStyle(ChatFormatting.GREEN), true);
+        return 1;
+    }
+
+    private static int heatStatus(CommandSourceStack source) {
+        BalanceConfig.ensureLoaded(source.getServer());
+        ThreatState st = ThreatState.state();
+        if (st == null) {
+            source.sendFailure(Lang.t(source, "sbal.err.heat_not_loaded"));
+            return 0;
+        }
+        double world = st.globalThreat();
+        int tier = ThreatState.tierOf(world);
+        source.sendSuccess(() -> Lang.t(source, "sbal.show.threat",
+                ThreatState.fmt(world), tier, ThreatState.fmt(st.baseHeat()),
+                ThreatState.fmt(st.globalPenalty()), ThreatState.fmt(st.chunkStressAvg()),
+                st.chunkCount(), st.dragonKills(), Math.round(st.dragonMaxHealth())).withStyle(ChatFormatting.RED), false);
+        List<java.util.Map.Entry<String, Float>> top = new ArrayList<>(st.chunkStressView().entrySet());
+        top.sort((a, b) -> Float.compare(b.getValue(), a.getValue()));
+        for (int i = 0; i < Math.min(5, top.size()); i++) {
+            java.util.Map.Entry<String, Float> e = top.get(i);
+            source.sendSuccess(() -> Lang.t(source, "sbal.show.threat_chunk", e.getKey(),
+                    ThreatState.fmt(e.getValue())).withStyle(ChatFormatting.GRAY), false);
+        }
+        // Вклад игроков за минуту (упрощённо: текущее окно)
+        boolean any = false;
+        for (var e : ThreatState.state().playerWindowsView().entrySet()) {
+            if (e.getValue().gain > 0.001) {
+                source.sendSuccess(() -> Lang.t(source, "sbal.show.heat_player",
+                        e.getKey().toString(), ThreatState.fmt(e.getValue().gain))
+                        .withStyle(ChatFormatting.YELLOW), false);
+                any = true;
+            }
+        }
+        if (!any) {
+            source.sendSuccess(() -> Lang.t(source, "sbal.show.heat_none").withStyle(ChatFormatting.GRAY), false);
+        }
+        return 1;
+    }
+
+    private static int heatAdd(CommandSourceStack source, String rawAmount) {
+        BalanceConfig.ensureLoaded(source.getServer());
+        ThreatState st = ThreatState.state();
+        if (st == null) {
+            source.sendFailure(Lang.t(source, "sbal.err.heat_not_loaded"));
+            return 0;
+        }
+        double amount;
+        try {
+            amount = Double.parseDouble(rawAmount.replace(',', '.'));
+        } catch (NumberFormatException e) {
+            source.sendFailure(Lang.t(source, "sbal.err.bad_amount", rawAmount));
+            return 0;
+        }
+        if (Double.isNaN(amount) || amount < 0.0 || amount > 1.0) {
+            source.sendFailure(Lang.t(source, "sbal.err.bad_amount", rawAmount));
+            return 0;
+        }
+        st.addPenalty(amount);
+        source.sendSuccess(() -> Lang.t(source, "sbal.cmd.heat_added",
+                ThreatState.fmt(amount), ThreatState.fmt(st.globalPenalty())).withStyle(ChatFormatting.RED), true);
+        return 1;
+    }
+
+    private static int villagerStatus(CommandSourceStack source, String targetName) {
+        BalanceConfig.ensureLoaded(source.getServer());
+        ServerPlayer target = resolvePlayer(source, targetName);
+        if (target == null) {
+            source.sendFailure(Lang.t(source, "sbal.err.player_not_found"));
+            return 0;
+        }
+        var entities = target.level().getEntitiesOfClass(
+                net.minecraft.world.entity.npc.villager.Villager.class,
+                target.getBoundingBox().inflate(8.0));
+        net.minecraft.world.entity.npc.villager.Villager villager = null;
+        for (var v : entities) {
+            villager = v;
+            break;
+        }
+        if (villager == null) {
+            source.sendFailure(Lang.t(source, "sbal.err.villager_not_found"));
+            return 0;
+        }
+        Component reason = VillagerLifeGate.missingReason(villager, target);
+        String villagerName = villager.getScoreboardName();
+        if (reason == null) {
+            source.sendSuccess(() -> Lang.t(source, "sbal.cmd.villager_ready",
+                    villagerName).withStyle(ChatFormatting.GREEN), true);
+        } else {
+            source.sendSuccess(() -> reason, false);
+        }
         return 1;
     }
 

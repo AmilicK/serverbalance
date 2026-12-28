@@ -154,6 +154,12 @@ public final class Lang {
         put("sbal.err.heat_not_loaded", "Collective difficulty state is not loaded");
         put("sbal.err.heat_cool_disabled", "Heat cooling command is disabled in config (heat_cool_command=false)");
         put("sbal.err.bad_amount", "Invalid amount (0..1 expected): {0}");
+        put("sbal.show.heat_none", "No player heat contributions in the last minute.");
+        put("sbal.show.heat_player", "Player heat {0}: {1} this minute");
+        put("sbal.cmd.heat_added", "Heat +{0}; global_penalty = {1}");
+        put("sbal.cmd.villager_ready", "Villager {0} is ready to restock trades.");
+        put("sbal.err.villager_not_found", "No villager near that player.");
+        put("bal.villager.trade_open", "This villager won't trade yet: {0}");
         put("bal.threat.tier_up", "Server threat rises to tier {1} (WorldThreat {2}) — caused by {0}");
         put("bal.threat.tier_up_anon", "Server threat rises to tier {1} (WorldThreat {2})");
         put("bal.threat.tier_down", "Server threat drops to tier {1} (WorldThreat {2})");

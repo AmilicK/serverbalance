@@ -51,7 +51,7 @@ public class EndVoidRescueEvents {
         }
         double x = player.getX();
         double z = player.getZ();
-        double y = BalanceConfig.dbl("end_void", "rescue_y");
+        double y = BalanceConfig.integer("end_void", "rescue_y");
         player.teleportTo(overworld, x, y, z,
                 java.util.Set.of(), player.getYRot(), player.getXRot(), true);
 

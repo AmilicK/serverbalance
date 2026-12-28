@@ -6,19 +6,26 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 
 /**
  * Смерть игрока -> вместо выпадения вещей появляется гробница (GraveEntity).
  * Ломание гробницы -> всё содержимое в инвентарь ломающего.
+ * Гробница неуязвима к урону от мобов; при смерти от любого источника — содержимое вываливается.
  */
 public class GraveEvents {
 
@@ -67,7 +74,10 @@ public class GraveEvents {
         if (!(target instanceof GraveEntity grave)) {
             return;
         }
-        Player player = (Player) event.getEntity();
+        Entity attacker = event.getEntity();
+        if (!(attacker instanceof Player player)) {
+            return; // только игрок может ломать гробницу и забирать вещи
+        }
 
         event.setCanceled(true); // наносим урон только nosotros — отдаём вещи
 
@@ -84,7 +94,29 @@ public class GraveEvents {
                 .withStyle(ChatFormatting.GREEN));
     }
 
-    private static void levelSpawnDrop(net.minecraft.world.level.Level level, double x, double y, double z, ItemStack stack) {
+    /** Гробница не получает урон от мобов, взрывов и прочего — только от игрока. */
+    @SubscribeEvent
+    public void onDamage(LivingDamageEvent.Pre event) {
+        if (!(event.getEntity() instanceof GraveEntity)) {
+            return;
+        }
+        DamageSource source = event.getSource();
+        if (source.getEntity() instanceof Player) {
+            return; // игрок может ломать
+        }
+        event.setNewDamage(0.0f);
+    }
+
+    /** При смерти гробницы (взрыв, пустота, устаревание) — содержимое вываливается. */
+    @SubscribeEvent
+    public void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof GraveEntity grave)) {
+            return;
+        }
+        grave.spillContents();
+    }
+
+    private static void levelSpawnDrop(Level level, double x, double y, double z, ItemStack stack) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }

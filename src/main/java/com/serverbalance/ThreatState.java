@@ -67,7 +67,7 @@ public final class ThreatState {
     private transient boolean dirty;
     private transient long lastSaveTick;
 
-    private static final class PlayerWindow {
+    public static final class PlayerWindow {
         double gain;
         long startTick;
     }
@@ -223,6 +223,17 @@ public final class ThreatState {
         return max;
     }
 
+    public double chunkStressAvg() {
+        if (this.chunkStress.isEmpty()) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (float v : this.chunkStress.values()) {
+            sum += v;
+        }
+        return sum / this.chunkStress.size();
+    }
+
     /** Мировой индекс угрозы в точке (чанк конкретного измерения). */
     public double threatAt(ServerLevel level, ChunkPos pos) {
         double wb = BalanceConfig.dbl("collective_difficulty", "weight_base_heat");
@@ -231,12 +242,12 @@ public final class ThreatState {
         return clamp(wb * this.baseHeat + wc * this.chunkStressAt(level, pos) + wp * this.globalPenalty);
     }
 
-    /** Общий индекс угрозы сервера (для тира/уведомлений): самый перегретый чанк. */
+    /** Общий индекс угрозы сервера (для тира/уведомлений): средний перегрев чанков. */
     public double globalThreat() {
         double wb = BalanceConfig.dbl("collective_difficulty", "weight_base_heat");
         double wc = BalanceConfig.dbl("collective_difficulty", "weight_chunk_stress");
         double wp = BalanceConfig.dbl("collective_difficulty", "weight_global_penalty");
-        return clamp(wb * this.baseHeat + wc * this.chunkStressMax() + wp * this.globalPenalty);
+        return clamp(wb * this.baseHeat + wc * this.chunkStressAvg() + wp * this.globalPenalty);
     }
 
     public static int tierOf(double threat) {
@@ -493,6 +504,10 @@ public final class ThreatState {
     private void expireWindows() {
         long now = this.gameTime();
         this.playerWindows.entrySet().removeIf(e -> now - e.getValue().startTick >= WINDOW_TICKS);
+    }
+
+    public Map<UUID, PlayerWindow> playerWindowsView() {
+        return java.util.Collections.unmodifiableMap(this.playerWindows);
     }
 
     // ---------------------------------------------------------------------------------------------

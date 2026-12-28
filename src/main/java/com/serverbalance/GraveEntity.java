@@ -12,6 +12,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -75,6 +77,18 @@ public class GraveEntity extends LivingEntity {
         this.lifetime = ticks;
     }
 
+    /** Выбросить всё содержимое как предметы вокруг гробницы. */
+    public void spillContents() {
+        if (!(level() instanceof ServerLevel sl)) {
+            return;
+        }
+        for (ItemStack stack : takeAll()) {
+            if (!stack.isEmpty()) {
+                sl.addFreshEntity(new ItemEntity(sl, getX(), getY(), getZ(), stack));
+            }
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -83,6 +97,7 @@ public class GraveEntity extends LivingEntity {
         }
         age++;
         if (lifetime > 0 && age >= lifetime) {
+            spillContents();
             discard();
         }
     }
@@ -92,6 +107,8 @@ public class GraveEntity extends LivingEntity {
         input.read("Owner", UUID_CODEC).ifPresent(this::setOwner);
         input.read("OwnerName", Codec.STRING).ifPresent(this::setOwnerName);
         input.listOrEmpty("Items", ItemStack.CODEC).stream().forEach(this::addItem);
+        this.age = input.getInt("Age").orElse(0);
+        this.lifetime = input.getInt("Lifetime").orElse(0);
     }
 
     @Override
@@ -104,5 +121,7 @@ public class GraveEntity extends LivingEntity {
         }
         var list = output.list("Items", ItemStack.CODEC);
         contents.forEach(list::add);
+        output.store("Age", Codec.INT, age);
+        output.store("Lifetime", Codec.INT, lifetime);
     }
 }
