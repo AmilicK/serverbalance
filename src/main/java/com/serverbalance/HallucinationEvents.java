@@ -162,6 +162,7 @@ public class HallucinationEvents {
         player.playSound(SoundEvents.PORTAL_TRAVEL, 1.0F, 0.5F);
         player.sendOverlayMessage(Component.translatable("bal.liminal.pulled")
                 .withStyle(ChatFormatting.DARK_PURPLE));
+        CollectiveDifficultyEvents.onLiminalPull(player);
     }
 
     public static void returnFromLiminal(MinecraftServer server, ServerPlayer player) {

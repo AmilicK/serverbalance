@@ -124,6 +124,7 @@ public class AlchemyEvents {
         ServerLevel level = player.level();
         player.sendOverlayMessage(Component.translatable("bal.alchemy.overdose")
                 .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+        ThreatState.onOverdose(player);
         int poison = BalanceConfig.integer("alchemy", "overdose_poison_ticks");
         int nausea = BalanceConfig.integer("alchemy", "overdose_nausea_ticks");
         int weakness = BalanceConfig.integer("alchemy", "overdose_weakness_ticks");

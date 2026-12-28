@@ -117,6 +117,11 @@ public class BalanceCommands {
                                 }))
                                 .executes(ctx -> hallucinateCmd(ctx.getSource(),
                                         StringArgument.getString(ctx, "target")))))
+                .then(Commands.literal("heat")
+                        .then(Commands.literal("cool")
+                                .then(Commands.argument("amount", StringArgument.word())
+                                        .executes(ctx -> heatCool(ctx.getSource(),
+                                                StringArgument.getString(ctx, "amount"))))))
                 .then(Commands.literal("reload").executes(ctx -> reload(ctx.getSource())));
     }
 
@@ -174,6 +179,9 @@ public class BalanceCommands {
         Component desc = Lang.t(source, "sbal.module.desc." + module.name);
         source.sendSuccess(() -> Lang.t(source, "sbal.show.module", name, desc)
                 .withStyle(ChatFormatting.GOLD), false);
+        if ("collective_difficulty".equals(module.name)) {
+            showThreatState(source);
+        }
         for (BalanceConfig.Setting setting : module.settings.values()) {
             source.sendSuccess(() -> Lang.t(source, "sbal.show.line", setting.key, setting.valueString(),
                     setting.defaultValue, setting.rangeDescription()).withStyle(ChatFormatting.WHITE), false);
@@ -261,6 +269,54 @@ public class BalanceCommands {
         BalanceConfig.save();
         source.sendSuccess(() -> Lang.t(source, "sbal.cmd.reset_setting", setting.module, setting.key, setting.valueString())
                 .withStyle(ChatFormatting.GREEN), true);
+        return 1;
+    }
+
+    private static void showThreatState(CommandSourceStack source) {
+        ThreatState st = ThreatState.state();
+        if (st == null) {
+            return;
+        }
+        double world = st.globalThreat();
+        int tier = ThreatState.tierOf(world);
+        source.sendSuccess(() -> Lang.t(source, "sbal.show.threat",
+                ThreatState.fmt(world), tier, ThreatState.fmt(st.baseHeat()),
+                ThreatState.fmt(st.globalPenalty()), ThreatState.fmt(st.chunkStressMax()),
+                st.chunkCount(), st.dragonKills(), Math.round(st.dragonMaxHealth())).withStyle(ChatFormatting.RED), false);
+        List<java.util.Map.Entry<String, Float>> top = new ArrayList<>(st.chunkStressView().entrySet());
+        top.sort((a, b) -> Float.compare(b.getValue(), a.getValue()));
+        for (int i = 0; i < Math.min(5, top.size()); i++) {
+            java.util.Map.Entry<String, Float> e = top.get(i);
+            source.sendSuccess(() -> Lang.t(source, "sbal.show.threat_chunk", e.getKey(),
+                    ThreatState.fmt(e.getValue())).withStyle(ChatFormatting.GRAY), false);
+        }
+    }
+
+    private static int heatCool(CommandSourceStack source, String rawAmount) {
+        BalanceConfig.ensureLoaded(source.getServer());
+        ThreatState st = ThreatState.state();
+        if (st == null) {
+            source.sendFailure(Lang.t(source, "sbal.err.heat_not_loaded"));
+            return 0;
+        }
+        if (!BalanceConfig.bool("collective_difficulty", "heat_cool_command")) {
+            source.sendFailure(Lang.t(source, "sbal.err.heat_cool_disabled"));
+            return 0;
+        }
+        double amount;
+        try {
+            amount = Double.parseDouble(rawAmount.replace(',', '.'));
+        } catch (NumberFormatException e) {
+            source.sendFailure(Lang.t(source, "sbal.err.bad_amount", rawAmount));
+            return 0;
+        }
+        if (Double.isNaN(amount) || amount < 0.0 || amount > 1.0) {
+            source.sendFailure(Lang.t(source, "sbal.err.bad_amount", rawAmount));
+            return 0;
+        }
+        ThreatState.coolByAmount(amount);
+        source.sendSuccess(() -> Lang.t(source, "sbal.cmd.heat_cooled",
+                ThreatState.fmt(amount), ThreatState.fmt(st.baseHeat())).withStyle(ChatFormatting.GREEN), true);
         return 1;
     }
 

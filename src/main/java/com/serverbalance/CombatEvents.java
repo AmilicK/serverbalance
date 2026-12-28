@@ -24,6 +24,8 @@ public class CombatEvents {
 
     @SubscribeEvent
     public void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        ServerPlayer respawnPlayer = event.getEntity();
+        ServerBalance.PlayerState.of(respawnPlayer).lastRespawnAt = respawnPlayer.level().getGameTime();
         if (!BalanceConfig.bool("respawn", "enabled")) {
             return;
         }
@@ -110,6 +112,7 @@ public class CombatEvents {
             long left = (readyAt - now) / 20L;
             ServerBalance.PlayerState state = ServerBalance.PlayerState.of(player);
             state.pendingTotemDeath = true;
+            ThreatState.onTotemBurn(player);
             player.sendOverlayMessage(Component.translatable("bal.combat.totem_burned",
                     (left / 60) + ":" + String.format("%02d", left % 60)).withStyle(ChatFormatting.DARK_RED));
         } else {

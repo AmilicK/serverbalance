@@ -66,5 +66,6 @@ public class EndVoidRescueEvents {
 
         player.sendOverlayMessage(Component.translatable("bal.end_void.rescued")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        ThreatState.onVoidEscape(player);
     }
 }

@@ -1,33 +1,26 @@
 package com.serverbalance;
 
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.core.Holder;
-import net.minecraft.world.entity.EntityType;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
 /**
  * Регистрация рендерера гробницы — только на клиенте.
- * Класс загружается лишь внутри проверки Dist.CLIENT в ServerBalance, чтобы
- * dedicated-сервер не падал на отсутствие клиентских классов.
+ * Вызывается из ServerBalance в ветке Dist.CLIENT, чтобы dedicated-сервер
+ * не загружал клиентские классы.
  */
-public class GraveRendererRegistry {
+public final class GraveRendererRegistry {
 
-    private static final DependentDeferredRegister<EntityType<?>, EntityRendererProvider<?>> CLIENT_RENDERERS =
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS =
             DependentDeferredRegister.createEntityRenderers(ServerBalance.MODID);
 
     static {
-        EntityRendererProvider<GraveEntity> provider = new EntityRendererProvider<GraveEntity>() {
-            @Override
-            public GraveEntityRenderer create(EntityRendererProvider.Context ctx) {
-                return new GraveEntityRenderer(ctx);
-            }
-        };
-        CLIENT_RENDERERS.register(((Holder) ((EntityType) ServerBalance.GRAVE.get()).builtInRegistryHolder()), () -> provider);
+        ENTITY_RENDERERS.registerRenderer(ServerBalance.GRAVE, GraveEntityRenderer::new);
     }
 
-    public GraveRendererRegistry() {
-        CLIENT_RENDERERS.register(NeoForge.EVENT_BUS);
+    private GraveRendererRegistry() {
+    }
+
+    public static void register(IEventBus modBus) {
+        ENTITY_RENDERERS.register(modBus);
     }
 }

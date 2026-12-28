@@ -291,6 +291,66 @@ public final class BalanceConfig {
         bool(grave, "enabled", true, "Включить механику");
         integer(grave, "lifetime_ticks", 0, 0, 240000, "Жизнь гробницы в тиках (0 = вечно)");
 
+        Module cd = module("collective_difficulty", "Коллективная сложность: ошибки и абузы одного игрока повышают сложность всего сервера");
+        bool(cd, "enabled", true, "Включить механику");
+        dbl(cd, "weight_base_heat", 0.65, 0.0, 1.0, "Вес base_heat в WorldThreat");
+        dbl(cd, "weight_chunk_stress", 0.20, 0.0, 1.0, "Вес chunk_stress в WorldThreat");
+        dbl(cd, "weight_global_penalty", 0.15, 0.0, 1.0, "Вес global_penalty в WorldThreat");
+        dbl(cd, "heat_decay_per_min", 0.015, 0.0, 1.0, "Остывание base_heat в минуту");
+        dbl(cd, "penalty_decay_per_min", 0.08, 0.0, 1.0, "Остывание global_penalty в минуту");
+        dbl(cd, "chunk_stress_decay_per_min", 0.03, 0.0, 1.0, "Остывание chunk_stress в минуту");
+        dbl(cd, "death_heat_gain", 0.04, 0.0, 1.0, "Нагрев за смерть игрока");
+        dbl(cd, "totem_burn_penalty", 0.12, 0.0, 1.0, "Нагрев за сгорание тотема на кулдауне");
+        dbl(cd, "overdose_penalty", 0.08, 0.0, 1.0, "Нагрев за передозировку зелий");
+        dbl(cd, "void_escape_penalty", 0.15, 0.0, 1.0, "Нагрев за побег из пустоты Края");
+        dbl(cd, "kill_heat_gain", 0.005, 0.0, 1.0, "Нагрев за убийство моба игроком");
+        dbl(cd, "kill_chunk_stress_gain", 0.02, 0.0, 1.0, "Перегрев чанка за убийство моба");
+        dbl(cd, "max_player_gain_per_min", 0.10, 0.0, 1.0, "Анти-гриферский кап: максимум нагрева от одного игрока в минуту (излишек — в chunk_stress)");
+        dbl(cd, "max_damage_bonus_pct", 0.25, 0.0, 5.0, "Максимальная надбавка к урону мобов (доля)");
+        dbl(cd, "max_health_bonus_pct", 0.30, 0.0, 5.0, "Максимальная надбавка к HP мобов (доля)");
+        dbl(cd, "elite_threshold", 0.65, 0.0, 1.0, "Порог угрозы, с которого появляются элитные мобы");
+        dbl(cd, "elite_base_chance", 0.12, 0.0, 1.0, "Базовый шанс элитного моба");
+        dbl(cd, "newbie_dampen_factor", 0.5, 0.0, 1.0, "Множитель угрозы для новичков и только что возродившихся");
+        bool(cd, "announce_spikes", true, "Объявлять в чат о смене тира угрозы");
+        bool(cd, "anonymous_blame", true, "Не называть виновника при объявлении тира");
+        dbl(cd, "cool_amount", 0.25, 0.0, 1.0, "Сколько base_heat снимает «откуп» (убийство Дракона или /sbalance heat cool)");
+        bool(cd, "dragon_cool_enabled", true, "Убийство Дракона Края снижает нагрев сервера (откуп)");
+        dbl(cd, "dragon_hp_growth", 1.5, 1.0, 5.0, "Множитель максимального HP Дракона Края за каждое убийство (1.5 = +50%)");
+        dbl(cd, "totem_cooldown_death_multiplier", 1.5, 1.0, 5.0, "Множитель death_heat_gain, если смерть случилась на кулдауне тотема");
+        bool(cd, "heat_cool_command", true, "Разрешить команду /sbalance heat cool <amount>");
+        integer(cd, "quiet_window_minutes", 0, 0, 1440, "Окно без событий (мин), после которого base_heat снижается на cool_amount (0 = выкл)");
+
+        Module tm = module("torch_mobs", "Мобы и факелы: зомби, скелеты, криперы тянутся к факелам; зомби ломает один факел за жизнь");
+        bool(tm, "enabled", true, "Включить механику");
+        dbl(tm, "torch_seek_radius", 16.0, 4.0, 64.0, "Радиус поиска факела в блоках");
+        dbl(tm, "torch_seek_chance", 0.5, 0.0, 1.0, "Шанс, что конкретный моб тянется к факелам");
+        integer(tm, "torch_seek_vertical", 3, 1, 8, "Вертикальный охват поиска в блоках");
+        integer(tm, "tick_period_ticks", 40, 5, 400, "Период проверки поведения моба в тиках");
+        dbl(tm, "zombie_break_chance", 0.25, 0.0, 1.0, "Шанс, что зомби способен ломать факелы");
+        dbl(tm, "zombie_break_radius", 2.0, 0.0, 6.0, "Радиус разлома факела («в упор»)");
+        integer(tm, "player_check_radius", 8, 0, 32, "Радиус проверки близости игрока (зомби не ломает факел, если игрок рядом)");
+        integer(tm, "break_period_ticks", 20, 5, 200, "Период попытки разлома факела зомби в тиках");
+
+        Module bc = module("block_cheese", "Анти-чиз: моб отступает, если игрок бьёт его с возвышенности или через узкий зазор");
+        bool(bc, "enabled", true, "Включить механику");
+        bool(bc, "elevation", true, "Триггер: игрок стоит выше моба (столб, яма)");
+        dbl(bc, "height_diff", 2.0, 0.5, 8.0, "Минимальная разница высот (блоки) для триггера «с возвышенности»");
+        bool(bc, "narrow_gap", true, "Триггер: удар через узкий зазор/преграду (прямая видимость перекрыта)");
+        integer(bc, "retreat_ticks", 100, 20, 600, "Сколько тиков моб отступает");
+        dbl(bc, "retreat_distance", 10.0, 2.0, 32.0, "Дистанция отступления от игрока (блоки)");
+        dbl(bc, "retreat_speed", 1.3, 0.5, 3.0, "Скорость отступления");
+
+        Module vr = module("villager_routine", "Рутина жителя: торги обновляются после сна, работы, прогулки, общения и неба; профессия меняется только после сна");
+        bool(vr, "enabled", true, "Включить механику");
+        bool(vr, "require_sleep", true, "Требуется сон перед рестоком");
+        bool(vr, "require_work", true, "Требуется работа на станции");
+        bool(vr, "require_walk", true, "Требуется прогулка более N блоков");
+        dbl(vr, "walk_min_blocks", 5.0, 1.0, 100.0, "Минимум блоков для прогулки");
+        bool(vr, "require_social", true, "Требуется общение с другими жителями");
+        integer(vr, "social_radius", 8, 2, 32, "Радиус общения с жителями (блоки)");
+        bool(vr, "require_sky", true, "Требуется видеть небо");
+        bool(vr, "profession_change_after_sleep", true, "Смена профессии только после сна");
+
         Module updater = module("updater", "Проверка обновлений мода на GitHub при запуске сервера");
         bool(updater, "enabled", true, "Проверять обновления при старте сервера и уведомлять опов в чате");
     }

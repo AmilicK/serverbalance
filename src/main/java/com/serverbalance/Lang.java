@@ -46,6 +46,7 @@ public final class Lang {
         put("sbal.list.title", "Server Balance modules:");
         put("sbal.list.line", " • {0} — {1}");
         put("sbal.err.unknown_module", "Unknown module: {0}");
+        put("sbal.show.line", " {0} = {1}  (default {2}, {3})");
         put("sbal.show.module", "[{0}] {1}");
         put("sbal.err.unknown_setting", "Unknown setting: {0}.{1}");
         put("sbal.show.setting", "{0}.{1} = {2}");
@@ -130,6 +131,34 @@ public final class Lang {
 
         // --- updater ---
         put("bal.updater.update", "[Server Balance] New version available: {0} (you have v{1}). {2}");
+
+        // --- collective difficulty ---
+        put("sbal.module.collective_difficulty", "Collective difficulty");
+        put("sbal.module.torch_mobs", "Torches");
+        put("sbal.module.block_cheese", "Anti-cheese");
+        put("sbal.module.villager_routine", "Villager routine");
+        put("sbal.module.desc.villager_routine", "Villager restocks trades only after sleep, work, walk, socializing and sky; profession changes only after sleep");
+        put("bal.villager.not_ready", "Not ready yet");
+        put("bal.villager.restock_blocked", "Trades blocked: {0}");
+        put("bal.villager.need_sleep", "needs sleep");
+        put("bal.villager.need_work", "needs work");
+        put("bal.villager.need_walk", "needs a walk");
+        put("bal.villager.need_social", "needs socializing");
+        put("bal.villager.need_sky", "needs sky");
+        put("sbal.module.desc.block_cheese", "Mobs retreat when hit from above or through a narrow gap");
+        put("sbal.module.desc.torch_mobs", "Zombies, skeletons and creepers are attracted to torches; zombies may break one torch per life");
+        put("sbal.module.desc.collective_difficulty", "Shared server threat: player mistakes raise the difficulty for everyone");
+        put("sbal.show.threat", "Collective threat: WorldThreat {0} (tier {1}) | base_heat {2} | global_penalty {3} | chunk_stress max {4} ({5} chunks) | dragon kills {6} | dragon HP {7}");
+        put("sbal.show.threat_chunk", " • chunk {0} — stress {1}");
+        put("sbal.cmd.heat_cooled", "Heat cooled by {0}; base_heat = {1}");
+        put("sbal.err.heat_not_loaded", "Collective difficulty state is not loaded");
+        put("sbal.err.heat_cool_disabled", "Heat cooling command is disabled in config (heat_cool_command=false)");
+        put("sbal.err.bad_amount", "Invalid amount (0..1 expected): {0}");
+        put("bal.threat.tier_up", "Server threat rises to tier {1} (WorldThreat {2}) — caused by {0}");
+        put("bal.threat.tier_up_anon", "Server threat rises to tier {1} (WorldThreat {2})");
+        put("bal.threat.tier_down", "Server threat drops to tier {1} (WorldThreat {2})");
+        put("bal.threat.dragon_killed", "The Ender Dragon is slain! The server cools down: base_heat -{0} (dragon kill #{1}). Next dragon: {2} HP");
+        put("bal.threat.hunter", "Hunter");
 
         // --- potion pouch ---
         put("bal.pouch.title", "Potion Pouch");

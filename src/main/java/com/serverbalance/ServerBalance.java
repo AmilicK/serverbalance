@@ -63,12 +63,12 @@ public class ServerBalance {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<? extends Feature>> LIMINAL_DECOR =
             FEATURE_TYPES.register("liminal_decor", () -> LiminalDecorFeature.CODEC);
 
-    public static final DeferredHolder GRAVE = ENTITY_TYPES.register("grave",
+    public static final DeferredHolder<EntityType<?>, EntityType<GraveEntity>> GRAVE = ENTITY_TYPES.register("grave",
             () -> EntityType.Builder.of(GraveEntity::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.6F, 1.8F)
                     .fireImmune()
                     .noSummon()
-                    .build((ResourceKey) ResourceKey.create(Registries.ENTITY_TYPE,
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE,
                             Identifier.fromNamespaceAndPath(MODID, "grave"))));
 
     public static final DeferredItem<Item> ALCHEMIST_BELT = ITEMS.registerItem("alchemist_belt", Item::new,
@@ -108,6 +108,7 @@ public class ServerBalance {
         ITEMS.register(modBus);
         ENTITY_TYPES.register(modBus);
         modBus.addListener(this::registerCapabilities);
+        modBus.addListener(this::onEntityAttributeCreation);
         EFFECTS.register(modBus);
         ATTACHMENTS.register(modBus);
         FEATURE_TYPES.register(modBus);
@@ -125,6 +126,10 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new HallucinationEvents());
         NeoForge.EVENT_BUS.register(new MendingEvents());
         NeoForge.EVENT_BUS.register(new DropsEvents());
+        NeoForge.EVENT_BUS.register(new CollectiveDifficultyEvents());
+        NeoForge.EVENT_BUS.register(new TorchMobEvents());
+        NeoForge.EVENT_BUS.register(new BlockCheeseEvents());
+        NeoForge.EVENT_BUS.register(new VillagerLifeGate());
         NeoForge.EVENT_BUS.register(this);
         // Beacon potion HUD is drawn client-side only. The guard keeps BeaconHudRenderer
         // (and the client classes it references) from ever loading on a dedicated server.
@@ -133,14 +138,13 @@ public class ServerBalance {
             NeoForge.EVENT_BUS.register(new UpdateChecker());
             NeoForge.EVENT_BUS.register(new InvisibilityArmorEvents());
             NeoForge.EVENT_BUS.register(new PouchTooltipEvent());
-            NeoForge.EVENT_BUS.register(new GraveRendererRegistry());
+            GraveRendererRegistry.register(modBus);
         }
         NeoForge.EVENT_BUS.register(new WanderingTraderBuying());
     }
 
-    @SubscribeEvent
     public void onEntityAttributeCreation(EntityAttributeCreationEvent event) {
-        event.put(((EntityType<GraveEntity>) ServerBalance.GRAVE.get()), AttributeSupplier.builder()
+        event.put(ServerBalance.GRAVE.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes()
                 .add(Attributes.MAX_HEALTH, 20.0D)
                 .build());
     }
@@ -197,6 +201,7 @@ public class ServerBalance {
         public boolean wasGliding;
         public int netherTicks;
         public boolean pendingXpRepair;
+        public long lastRespawnAt = Long.MIN_VALUE;
 
         private static final java.util.Map<UUID, PlayerState> STATES = new java.util.HashMap<>();
 

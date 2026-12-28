@@ -8,7 +8,9 @@
     "BeaconMenuMixin",
     "BlockEntityMixin",
     "RecipeMapMixin",
-    "AnvilCostLimitMixin"
+    "AnvilCostLimitMixin",
+    "VillagerProfessionGateMixin",
+    "WorkAtPoiRestockMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessor",

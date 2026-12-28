@@ -21,7 +21,7 @@ public class AnvilCostLimitMixin {
             method = "createResultInternal",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/inventory/ResultContainer;setItem:(ILnet/minecraft/world/item/ItemStack;)V"
+                    target = "Lnet/minecraft/world/inventory/ResultContainer;setItem(ILnet/minecraft/world/item/ItemStack;)V"
             )
     )
     private static void skipEmptyResult(ResultContainer container, int slot, ItemStack stack) {
