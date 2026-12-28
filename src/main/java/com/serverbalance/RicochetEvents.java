@@ -192,20 +192,10 @@ public class RicochetEvents {
     }
 
     private static int ricochetCount(int level) {
-        return switch (level) {
-            case 2 -> 2;
-            case 3 -> 3;
-            case 4 -> 4;
-            default -> 1;
-        };
+        return level;
     }
 
     private static double ricochetRadius(int level) {
-        return switch (level) {
-            case 2 -> 5.5;
-            case 3 -> 6.0;
-            case 4 -> 6.5;
-            default -> level >= 5 ? 7.0 : 5.0;
-        };
+        return 5.0 + (level - 1) * 0.5;
     }
 }
