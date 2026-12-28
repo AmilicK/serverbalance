@@ -146,5 +146,7 @@
   "sbal.module.desc.poor_sleep": "Сон под открытым небом или в темноте не засчитывается (фантомы/счётчик дней без сна не сбрасываются)",
   "bal.sleep.poor_quality": "Ваш сон будет некачественный",
   "enchantment.serverbalance.ricochet": "Рикошет",
-  "enchantment.serverbalance.ricochet.desc": "Стрела вылетает в ближайшую сущность после попадания"
+  "enchantment.serverbalance.ricochet.desc": "Стрела вылетает в ближайшую сущность после попадания",
+  "sbal.module.pearl_clip_guard": "Защита от клипа эндер-жемчугом",
+  "sbal.module.desc.pearl_clip_guard": "Отменяет телепорт эндер-жемчугом в тесном зазоре или вплотную к двери, люку или полублоку"
 }

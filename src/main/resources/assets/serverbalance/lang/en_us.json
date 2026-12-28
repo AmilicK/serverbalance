@@ -146,5 +146,7 @@
   "sbal.module.desc.poor_sleep": "Sleep under open sky or in the dark does not count as rest (phantoms/insomnia counter not reset)",
   "bal.sleep.poor_quality": "Your sleep will be poor quality",
   "enchantment.serverbalance.ricochet": "Ricochet",
-  "enchantment.serverbalance.ricochet.desc": "Arrow ricochets to the nearest entity after hitting one"
+  "enchantment.serverbalance.ricochet.desc": "Arrow ricochets to the nearest entity after hitting one",
+  "sbal.module.pearl_clip_guard": "Ender Pearl Clip Guard",
+  "sbal.module.desc.pearl_clip_guard": "Cancels ender pearl teleport into a tight gap or right next to a door, trapdoor or slab"
 }

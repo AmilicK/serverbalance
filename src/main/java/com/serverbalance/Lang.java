@@ -140,6 +140,8 @@ public final class Lang {
         put("sbal.module.desc.ricochet", "Зачарование арбалета: стрела вылетает в ближайшую сущность после попадания");
         put("enchantment.serverbalance.ricochet", "Рикошет");
         put("enchantment.serverbalance.ricochet.desc", "Стрела вылетает в ближайшую сущность после попадания");
+        put("sbal.module.pearl_clip_guard", "Защита от клипа эндер-жемчугом");
+        put("sbal.module.desc.pearl_clip_guard", "Отменяет телепорт эндер-жемчугом в тесном зазоре или вплотную к двери, люку или полублоку");
         put("sbal.module.poor_sleep", "Poor sleep");
         put("sbal.module.desc.poor_sleep", "Sleep under open sky or in the dark does not count as rest (phantoms/insomnia counter not reset)");
         put("bal.sleep.poor_quality", "Ваш сон будет некачественный");
