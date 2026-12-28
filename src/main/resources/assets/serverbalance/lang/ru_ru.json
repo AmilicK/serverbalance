@@ -144,5 +144,7 @@
   "bal.villager.trade_open": "Этот житель ещё не будет торговать: {0}",
   "sbal.module.poor_sleep": "Некачественный сон",
   "sbal.module.desc.poor_sleep": "Сон под открытым небом или в темноте не засчитывается (фантомы/счётчик дней без сна не сбрасываются)",
-  "bal.sleep.poor_quality": "Ваш сон будет некачественный"
+  "bal.sleep.poor_quality": "Ваш сон будет некачественный",
+  "enchantment.serverbalance.ricochet": "Рикошет",
+  "enchantment.serverbalance.ricochet.desc": "Стрела вылетает в ближайшую сущность после попадания"
 }

@@ -144,5 +144,7 @@
   "bal.villager.trade_open": "This villager won't trade yet: {0}",
   "sbal.module.poor_sleep": "Poor sleep",
   "sbal.module.desc.poor_sleep": "Sleep under open sky or in the dark does not count as rest (phantoms/insomnia counter not reset)",
-  "bal.sleep.poor_quality": "Your sleep will be poor quality"
+  "bal.sleep.poor_quality": "Your sleep will be poor quality",
+  "enchantment.serverbalance.ricochet": "Ricochet",
+  "enchantment.serverbalance.ricochet.desc": "Arrow ricochets to the nearest entity after hitting one"
 }
