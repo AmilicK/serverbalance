@@ -33,6 +33,8 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import com.serverbalance.beacon.BeaconPotionAccess;
 import com.serverbalance.beacon.BeaconPotionItemHandler;
+import com.serverbalance.ChunkSpawnLimit;
+import com.serverbalance.ChunkSpawnLimitEvents;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -130,6 +132,7 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new TorchMobEvents());
         NeoForge.EVENT_BUS.register(new BlockCheeseEvents());
         NeoForge.EVENT_BUS.register(new RicochetEvents());
+        NeoForge.EVENT_BUS.register(new ChunkSpawnLimitEvents());
         NeoForge.EVENT_BUS.register(new PearlClipGuardEvents());
         NeoForge.EVENT_BUS.register(new RiptideExhaustionEvents());
         NeoForge.EVENT_BUS.register(new PoorSleepEvents());
@@ -162,6 +165,11 @@ public class ServerBalance {
     @SubscribeEvent
     public void onServerAboutToStart(ServerAboutToStartEvent event) {
         BalanceConfig.load(event.getServer());
+        ChunkSpawnLimit.load(event.getServer(),
+                BalanceConfig.bool("chunk_spawn_limit", "enabled"),
+                BalanceConfig.integer("chunk_spawn_limit", "kills_per_day"),
+                BalanceConfig.integer("chunk_spawn_limit", "block_days"),
+                BalanceConfig.integer("chunk_spawn_limit", "radius_chunks"));
         LOGGER.info("Server Balance config loaded from {}", event.getServer().getWorldPath(
                 net.minecraft.world.level.storage.LevelResource.ROOT).resolve("serverbalance.json"));
     }

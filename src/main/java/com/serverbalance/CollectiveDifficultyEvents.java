@@ -334,6 +334,7 @@ public class CollectiveDifficultyEvents {
             return;
         }
         ThreatState.tick(server);
+        ChunkSpawnLimit.tick(server);
         if (!BalanceConfig.bool("collective_difficulty", "enabled")) {
             return;
         }

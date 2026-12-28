@@ -152,5 +152,7 @@
   "sbal.module.lava_air": "Lava Air Supply",
   "sbal.module.desc.lava_air": "Air supply decreases while in lava, like in water",
   "sbal.module.riptide_exhaustion": "Riptide Exhaustion",
-  "sbal.module.desc.riptide_exhaustion": "Ripting with a trident costs hunger and adds a cooldown before the next launch"
+  "sbal.module.desc.riptide_exhaustion": "Ripting with a trident costs hunger and adds a cooldown before the next launch",
+  "sbal.module.chunk_spawn_limit": "Chunk spawn limit",
+  "sbal.module.desc.chunk_spawn_limit": "If more than 100 mobs of one type are killed in a chunk per day, they stop spawning in that chunk and neighbours for 3 days"
 }
