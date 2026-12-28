@@ -10,7 +10,8 @@
     "RecipeMapMixin",
     "AnvilCostLimitMixin",
     "VillagerProfessionGateMixin",
-    "WorkAtPoiRestockMixin"
+    "WorkAtPoiRestockMixin",
+    "LavaAirSupplyMixin"
   ],
   "client": [
     "AbstractContainerScreenAccessor",

@@ -366,6 +366,11 @@ public final class BalanceConfig {
         bool(pcg, "block_tight_gap", true, "Отменять телепорт в тесном зазоре (окруженный стенами с 3+ сторон)");
         bool(pcg, "block_adjacent_special", true, "Отменять телепорт вплотную к закрытой двери, люку или полублоку");
 
+        Module la = module("lava_air", "Запас лёгких под лавой: как и под водой тратится воздух при нахождении в лаве");
+        bool(la, "enabled", true, "Включить механику");
+        bool(la, "players_only", true, "Только для игроков (не для мобов)");
+        integer(la, "tick_interval", 1, 1, 100, "Тратить воздух раз в N тиков пока в лаве (1 = каждый тик)");
+
         Module updater = module("updater", "Проверка обновлений мода на GitHub при запуске сервера");
         bool(updater, "enabled", true, "Проверять обновления при старте сервера и уведомлять опов в чате");
     }
