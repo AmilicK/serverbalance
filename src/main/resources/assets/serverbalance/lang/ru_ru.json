@@ -141,5 +141,8 @@
   "sbal.cmd.heat_added": "Тепло +{0}; global_penalty = {1}",
   "sbal.cmd.villager_ready": "Житель {0} готов обновлять торги.",
   "sbal.err.villager_not_found": "Рядом с этим игроком нет жителя.",
-  "bal.villager.trade_open": "Этот житель ещё не будет торговать: {0}"
+  "bal.villager.trade_open": "Этот житель ещё не будет торговать: {0}",
+  "sbal.module.poor_sleep": "Некачественный сон",
+  "sbal.module.desc.poor_sleep": "Сон под открытым небом или в темноте не засчитывается (фантомы/счётчик дней без сна не сбрасываются)",
+  "bal.sleep.poor_quality": "Ваш сон будет некачественный"
 }

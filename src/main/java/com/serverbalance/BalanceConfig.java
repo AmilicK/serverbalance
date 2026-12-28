@@ -351,6 +351,10 @@ public final class BalanceConfig {
         bool(vr, "require_sky", true, "Требуется видеть небо");
         bool(vr, "profession_change_after_sleep", true, "Смена профессии только после сна");
 
+        Module ps = module("poor_sleep", "Некачественный сон: кровать под открытым небом или в темноте не засчитывается как сон");
+        bool(ps, "enabled", true, "Включить механику");
+        integer(ps, "light_threshold", 7, 0, 15, "Минимальный уровень света у кровати для качественного сна");
+
         Module updater = module("updater", "Проверка обновлений мода на GitHub при запуске сервера");
         bool(updater, "enabled", true, "Проверять обновления при старте сервера и уведомлять опов в чате");
     }

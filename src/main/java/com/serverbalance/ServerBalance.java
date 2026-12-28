@@ -129,6 +129,7 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new CollectiveDifficultyEvents());
         NeoForge.EVENT_BUS.register(new TorchMobEvents());
         NeoForge.EVENT_BUS.register(new BlockCheeseEvents());
+        NeoForge.EVENT_BUS.register(new PoorSleepEvents());
         NeoForge.EVENT_BUS.register(new VillagerLifeGate());
         NeoForge.EVENT_BUS.register(this);
         // Server-side: invisibility armor (works only on logical server) + update checker.

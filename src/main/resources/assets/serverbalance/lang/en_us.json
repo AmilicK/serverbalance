@@ -141,5 +141,8 @@
   "sbal.cmd.heat_added": "Heat +{0}; global_penalty = {1}",
   "sbal.cmd.villager_ready": "Villager {0} is ready to restock trades.",
   "sbal.err.villager_not_found": "No villager near that player.",
-  "bal.villager.trade_open": "This villager won't trade yet: {0}"
+  "bal.villager.trade_open": "This villager won't trade yet: {0}",
+  "sbal.module.poor_sleep": "Poor sleep",
+  "sbal.module.desc.poor_sleep": "Sleep under open sky or in the dark does not count as rest (phantoms/insomnia counter not reset)",
+  "bal.sleep.poor_quality": "Your sleep will be poor quality"
 }

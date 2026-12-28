@@ -109,6 +109,11 @@ public class SleepEvents {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
+        // Некачественный сон: время не прошло, счётчики фантомов и дней без сна не обнуляются.
+        if (PoorSleepEvents.hasBadSleep(serverPlayer)) {
+            PoorSleepEvents.handleBadWake(serverPlayer);
+            return;
+        }
         long now = player.level().getGameTime();
         player.setData(ServerBalance.LAST_SLEEP_AT.get(), now);
 

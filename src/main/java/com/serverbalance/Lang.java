@@ -136,6 +136,9 @@ public final class Lang {
         put("sbal.module.collective_difficulty", "Collective difficulty");
         put("sbal.module.torch_mobs", "Torches");
         put("sbal.module.block_cheese", "Anti-cheese");
+        put("sbal.module.poor_sleep", "Poor sleep");
+        put("sbal.module.desc.poor_sleep", "Sleep under open sky or in the dark does not count as rest (phantoms/insomnia counter not reset)");
+        put("bal.sleep.poor_quality", "Ваш сон будет некачественный");
         put("sbal.module.villager_routine", "Villager routine");
         put("sbal.module.desc.villager_routine", "Villager restocks trades only after sleep, work, walk, socializing and sky; profession changes only after sleep");
         put("bal.villager.not_ready", "Not ready yet");
