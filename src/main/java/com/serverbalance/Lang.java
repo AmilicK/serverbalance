@@ -146,6 +146,8 @@ public final class Lang {
         put("sbal.module.desc.lava_air", "Под лавой, как и под водой, тратится запас воздуха");
         put("sbal.module.riptide_exhaustion", "Усталость от рывка трезубца");
         put("sbal.module.desc.riptide_exhaustion", "Рывок счаром Тягун тратит сытость и накладывает паузу перед следующим");
+        put("sbal.module.crowd", "Crowd (cramming)");
+        put("sbal.module.desc.crowd", "More than 4 mobs in one block: loot drops at 10% chance, friendly mobs cannot breed, chickens do not lay eggs");
         put("sbal.module.chunk_spawn_limit", "Лимит спавна мобов в чанке");
         put("sbal.module.desc.chunk_spawn_limit", "Если за день в чанке убито >100 мобов одного типа, они перестают спавниться в чанке и соседних на 3 дня");
         put("sbal.module.poor_sleep", "Poor sleep");

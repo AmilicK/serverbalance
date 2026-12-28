@@ -135,6 +135,7 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new ChunkSpawnLimitEvents());
         NeoForge.EVENT_BUS.register(new PearlClipGuardEvents());
         NeoForge.EVENT_BUS.register(new RiptideExhaustionEvents());
+        NeoForge.EVENT_BUS.register(new CrowdEvents());
         NeoForge.EVENT_BUS.register(new PoorSleepEvents());
         NeoForge.EVENT_BUS.register(new VillagerLifeGate());
         NeoForge.EVENT_BUS.register(this);
