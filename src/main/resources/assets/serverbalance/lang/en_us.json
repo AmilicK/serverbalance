@@ -160,5 +160,7 @@
   "sbal.module.villager_poi_cleanup": "Villager POI cleanup",
   "sbal.module.desc.villager_poi_cleanup": "Clears stuck HOME/JOB_SITE memories (bed/job site) when they are in another dimension or unreachable, so villagers find a new bed and work station",
   "sbal.module.ghost_block_resync": "Ghost block resync",
-  "sbal.module.desc.ghost_block_resync": "Sends block update packets to players when the server cancels block breaking, fixing ghost/invisible blocks"
+  "sbal.module.desc.ghost_block_resync": "Sends block update packets to players when the server cancels block breaking, fixing ghost/invisible blocks",
+  "block.serverbalance.end_ore": "End Ore",
+  "item.serverbalance.end_ore": "End Ore"
 }

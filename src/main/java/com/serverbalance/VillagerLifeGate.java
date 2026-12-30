@@ -127,18 +127,27 @@ public final class VillagerLifeGate {
         if (BalanceConfig.bool("villager_routine", "require_sleep") && villager.isSleeping()) {
             st.slept = true;
         }
-        if (BalanceConfig.bool("villager_routine", "require_work")
-                && villager.getBrain().getMemory(MemoryModuleType.LAST_WORKED_AT_POI).isPresent()) {
-            st.worked = true;
-        }
-        if (BalanceConfig.bool("villager_routine", "require_walk")) {
-            double d = villager.position().distanceToSqr(st.lastPos);
-            st.walkDist += d;
-            if (st.walkDist > walkThresholdSq()) {
-                st.walked = true;
+        if (BalanceConfig.bool("villager_routine", "require_work")) {
+            var mem = villager.getBrain().getMemory(MemoryModuleType.LAST_WORKED_AT_POI);
+            if (mem.isPresent()) {
+                // В ванильном коде LAST_WORKED_AT_POI хранит только позицию (GlobalPos)
+                // Для точной проверки времени работы нужно кастомное хранилище
+                // Пока считаем, что если память есть — работа был когда-то
+                st.worked = true;
             }
         }
-        st.lastPos = villager.position();
+        if (BalanceConfig.bool("villager_routine", "require_walk")) {
+            if (st.lastPos == net.minecraft.world.phys.Vec3.ZERO) {
+                st.lastPos = villager.position();
+            } else {
+                double d = villager.position().distanceTo(st.lastPos);
+                st.walkDist += d;
+                if (st.walkDist > walkThreshold()) {
+                    st.walked = true;
+                }
+            }
+            st.lastPos = villager.position();
+        }
 
         if (BalanceConfig.bool("villager_routine", "require_social")
                 && level.getEntitiesOfClass(Villager.class,
@@ -149,6 +158,11 @@ public final class VillagerLifeGate {
                 && level.canSeeSky(villager.blockPosition())) {
             st.sky = true;
         }
+    }
+
+    private static double walkThreshold() {
+        double b = BalanceConfig.dbl("villager_routine", "walk_min_blocks");
+        return b;
     }
 
     /** Торги можно обновить, если все включённые условия выполнены. */
@@ -217,11 +231,6 @@ public final class VillagerLifeGate {
         }
         return Component.translatable("bal.villager.restock_blocked", missing.toString())
                 .withStyle(ChatFormatting.RED);
-    }
-
-    private static double walkThresholdSq() {
-        double b = BalanceConfig.dbl("villager_routine", "walk_min_blocks");
-        return b * b;
     }
 
     private static int socialRadius() {

@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "serverbalance:block/end_ore" }
+  }
+}

@@ -50,8 +50,7 @@ public class GraveEvents {
             return;
         }
 
-        event.setCanceled(true);
-
+        // Сначала создаём гробницу, отменяем дроп только после успеха
         GraveEntity grave = new GraveEntity(((EntityType<GraveEntity>) ServerBalance.GRAVE.get()), level);
         grave.setPos(player.getX(), player.getY(), player.getZ());
         grave.setOwner(player.getUUID());
@@ -62,7 +61,14 @@ public class GraveEvents {
         stacks.forEach(grave::addItem);
         grave.setLifetime(BalanceConfig.integer("grave", "lifetime_ticks"));
 
-        level.addFreshEntity(grave);
+        boolean added = level.addFreshEntity(grave);
+        if (!added) {
+            // Не удалось создать гробницу — не отменяем стандартный дроп
+            ServerBalance.LOGGER.warn("grave: failed to spawn grave for {}, standard drops will apply", player.getScoreboardName());
+            return;
+        }
+
+        event.setCanceled(true);
 
         player.sendOverlayMessage(Component.translatable("bal.grave.created")
                 .withStyle(ChatFormatting.GOLD));

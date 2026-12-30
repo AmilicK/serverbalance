@@ -31,9 +31,15 @@ public class GhostBlockResync {
         return BalanceConfig.bool("ghost_block_resync", "enabled");
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(receiveCanceled = true)
     public void onBreakBlock(BreakBlockEvent event) {
-        if (!enabled() || !event.isCanceled()) {
+        if (!enabled()) {
+            return;
+        }
+        if (!event.isCanceled()) {
+            // Дополнительно: рассинхронизация без отмены (клиент думал, что блок сломан)
+            // можно детектировать через проверку состояния блока на клиенте, но здесь
+            // реагируем только на отменённые события сервера.
             return;
         }
         LevelAccessor level = event.getLevel();

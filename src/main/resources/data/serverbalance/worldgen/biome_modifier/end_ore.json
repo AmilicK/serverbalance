@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_end",
+  "step": "underground_ores",
+  "features": [
+    "serverbalance:end_ore"
+  ]
+}

@@ -3,6 +3,7 @@ package com.serverbalance;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
@@ -31,11 +32,17 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import com.serverbalance.mixin.LavaAirSupplyMixin;
 import com.serverbalance.beacon.BeaconPotionAccess;
 import com.serverbalance.beacon.BeaconPotionItemHandler;
 import com.serverbalance.ChunkSpawnLimit;
 import com.serverbalance.ChunkSpawnLimitEvents;
+import com.serverbalance.EndOreBlock;
+import com.serverbalance.EndOreFeature;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -65,6 +72,18 @@ public class ServerBalance {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<? extends Feature>> LIMINAL_DECOR =
             FEATURE_TYPES.register("liminal_decor", () -> LiminalDecorFeature.CODEC);
 
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, MODID);
+
+    public static final DeferredHolder<Block, Block> END_ORE = BLOCKS.register("end_ore",
+            () -> new EndOreBlock(BlockBehaviour.Properties.of()
+                    .strength(6.0F, 1200.0F)
+                    .sound(BlockSoundSets.STONE)
+                    .requiresCorrectToolForDrops()
+            ));
+
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<? extends Feature>> END_ORE_FEATURE =
+            FEATURE_TYPES.register("end_ore", () -> EndOreFeature.CODEC);
+
     public static final DeferredHolder<EntityType<?>, EntityType<GraveEntity>> GRAVE = ENTITY_TYPES.register("grave",
             () -> EntityType.Builder.of(GraveEntity::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.6F, 1.8F)
@@ -79,6 +98,10 @@ public class ServerBalance {
                             .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                             .setDamageOnHurt(false)
                             .build()));
+
+    public static final DeferredItem<Item> END_ORE_ITEM = ITEMS.register("end_ore",
+            () -> new net.minecraft.world.item.BlockItem(END_ORE.get(),
+                    new Item.Properties().stacksTo(64)));
 
     public static final DeferredHolder<MobEffect, MobEffect> ANTI_TELEPORT = EFFECTS.register("anti_teleport",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8A5CFF) {});
@@ -109,6 +132,7 @@ public class ServerBalance {
     public ServerBalance(IEventBus modBus, ModContainer container) {
         ITEMS.register(modBus);
         ENTITY_TYPES.register(modBus);
+        BLOCKS.register(modBus);
         modBus.addListener(this::registerCapabilities);
         modBus.addListener(this::onEntityAttributeCreation);
         EFFECTS.register(modBus);
@@ -133,10 +157,12 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new BlockCheeseEvents());
         NeoForge.EVENT_BUS.register(new RicochetEvents());
         NeoForge.EVENT_BUS.register(new ChunkSpawnLimitEvents());
+        NeoForge.EVENT_BUS.register(ChunkSpawnLimit.get());
         NeoForge.EVENT_BUS.register(new PearlClipGuardEvents());
         NeoForge.EVENT_BUS.register(new RiptideExhaustionEvents());
         NeoForge.EVENT_BUS.register(new VillagerPoiCleanup());
         NeoForge.EVENT_BUS.register(new GhostBlockResync());
+        NeoForge.EVENT_BUS.register(new LavaAirSupplyMixin());
         NeoForge.EVENT_BUS.register(new CrowdEvents());
         NeoForge.EVENT_BUS.register(new PoorSleepEvents());
         NeoForge.EVENT_BUS.register(new VillagerLifeGate());

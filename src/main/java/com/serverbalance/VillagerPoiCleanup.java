@@ -44,14 +44,14 @@ public class VillagerPoiCleanup {
         double radiusSq = (double) radius * radius;
         boolean clearHome = BalanceConfig.bool("villager_poi_cleanup", "clear_home");
         boolean clearJob = BalanceConfig.bool("villager_poi_cleanup", "clear_job");
-        // Вся загруженная область мира — сущности живут только в загруженных чанках.
-        AABB box = new net.minecraft.world.phys.AABB(0, 0, 0, 0, 0, 0).inflate(3.0E7);
 
         for (ServerLevel level : server.getAllLevels()) {
-            for (Villager villager : level.getEntities(
+            // Используем прямой перебор загруженных сущностей без огромного AABB
+            var villagers = level.getEntities(
                     EntityTypeTest.forClass(Villager.class),
-                    box,
-                    net.minecraft.world.entity.Entity::isAlive)) {
+                    e -> e.isAlive()
+            );
+            for (Villager villager : villagers) {
                 Brain<?> brain = villager.getBrain();
                 if (clearHome) {
                     checkPoi(brain, villager, level, MemoryModuleType.HOME, radiusSq);
@@ -73,15 +73,20 @@ public class VillagerPoiCleanup {
         if (!gp.dimension().equals(level.dimension())) {
             // Точка в другом измерении — привязка мёртва.
             brain.eraseMemory(type);
+            villager.releasePoi(type);
             return;
         }
         if (Vec3.atCenterOf(gp.pos()).distanceToSqr(villager.position()) <= radiusSq) {
             return; // рядом — всё в порядке
         }
         PathNavigation nav = villager.getNavigation();
-        if (nav != null && nav.createPath(gp.pos(), 1) != null) {
-            return; // путь есть — житель дойдёт сам
+        if (nav != null) {
+            var path = nav.createPath(gp.pos(), 1);
+            if (path != null && path.canReach()) {
+                return; // путь есть и достижим — житель дойдёт сам
+            }
         }
         brain.eraseMemory(type);
+        villager.releasePoi(type);
     }
 }

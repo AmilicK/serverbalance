@@ -89,17 +89,25 @@ public final class TorchMobEvents {
 
         double bestSq = radius * radius;
         BlockPos best = null;
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+
         for (int x = -(int) r; x <= r; x++) {
-            for (int y = -vSpan; y <= vSpan; y++) {
-                for (int z = -(int) r; z <= r; z++) {
-                    BlockPos pos = new BlockPos(x0 + x, y0 + y, z0 + z);
-                    if (!isTorch(level.getBlockState(pos).getBlock())) {
+            int bx = x0 + x;
+            for (int z = -(int) r; z <= r; z++) {
+                int bz = z0 + z;
+                // Быстрая проверка загруженности чанка
+                if (!level.hasChunkAt(bx >> 4, bz >> 4)) {
+                    continue;
+                }
+                for (int y = -vSpan; y <= vSpan; y++) {
+                    mutable.set(bx, y0 + y, bz);
+                    if (!isTorch(level.getBlockState(mutable).getBlock())) {
                         continue;
                     }
                     double sq = x * x + z * z + y * y * 0.25;
                     if (sq < bestSq) {
                         bestSq = sq;
-                        best = pos;
+                        best = mutable.immutable();
                     }
                 }
             }
@@ -132,23 +140,30 @@ public final class TorchMobEvents {
         int z0 = zombie.getBlockZ();
         int rr = (int) Math.ceil(radius);
         double rsq = radius * radius;
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+
         for (int dx = -rr; dx <= rr; dx++) {
+            int bx = x0 + dx;
             for (int dz = -rr; dz <= rr; dz++) {
                 if (dx * dx + dz * dz > rsq) {
                     continue;
                 }
+                int bz = z0 + dz;
+                if (!level.hasChunkAt(bx >> 4, bz >> 4)) {
+                    continue;
+                }
                 for (int y : new int[]{feetY, headY}) {
-                    BlockPos pos = new BlockPos(x0 + dx, y, z0 + dz);
-                    BlockState st = level.getBlockState(pos);
+                    mutable.set(bx, y, bz);
+                    BlockState st = level.getBlockState(mutable);
                     if (!isTorch(st.getBlock())) {
                         continue;
                     }
-                    double hdx = x0 + dx - zombie.getX();
-                    double hdz = z0 + dz - zombie.getZ();
+                    double hdx = bx - zombie.getX();
+                    double hdz = bz - zombie.getZ();
                     if (hdx * hdx + hdz * hdz > rsq) {
                         continue;
                     }
-                    level.destroyBlock(pos, true, zombie, 11);
+                    level.destroyBlock(mutable.immutable(), true, zombie, 11);
                     zombie.getPersistentData().putBoolean(TAG_BROKEN, true);
                     return;
                 }

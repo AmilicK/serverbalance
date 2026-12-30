@@ -25,6 +25,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
 /**
  * Модуль chunk_spawn_limit: лимит убийств мобов в чанке за игровой день.
@@ -131,10 +133,11 @@ public final class ChunkSpawnLimit {
         Map<String, Integer> today = dayKills.computeIfAbsent(dayKey, k -> new LinkedHashMap<>());
         int count = today.merge(typePath, 1, Integer::sum);
 
+        dirty = true; // каждая запись убийства грязнит состояние
+
         // Блокируем только при превышении лимита и только один раз за день.
         if (count > killsPerDay && !isBlocked(level, pos, type, currentDay)) {
             blockInRadius(level, pos, typePath, currentDay + blockDays);
-            dirty = true;
             saveNow();
         }
     }
@@ -228,9 +231,10 @@ public final class ChunkSpawnLimit {
                 return;
             }
             JsonObject root = parsed.getAsJsonObject();
-            this.killsPerDay = getInt(root, "kills_per_day", killsPerDay);
-            this.blockDays = getInt(root, "block_days", blockDays);
-            this.radius = getInt(root, "radius", radius);
+            // НЕ перезаписываем настройки из файла состояния — они берутся из конфига
+            // this.killsPerDay = getInt(root, "kills_per_day", killsPerDay);
+            // this.blockDays = getInt(root, "block_days", blockDays);
+            // this.radius = getInt(root, "radius", radius);
             JsonElement kills = root.get("day_kills");
             if (kills != null && kills.isJsonObject()) {
                 for (Map.Entry<String, JsonElement> e : kills.getAsJsonObject().entrySet()) {
@@ -318,7 +322,7 @@ public final class ChunkSpawnLimit {
     }
 
     public static long dayNum(ServerLevel level) {
-        return Math.floorDiv(level.getServer().getTickCount(), DAY_TICKS);
+        return Math.floorDiv(level.getGameTime(), DAY_TICKS);
     }
 
     private static String chunkKey(ServerLevel level, ChunkPos pos) {
@@ -329,5 +333,10 @@ public final class ChunkSpawnLimit {
     private static int getInt(JsonObject o, String key, int def) {
         JsonElement e = o.get(key);
         return e != null && e.isJsonPrimitive() ? e.getAsInt() : def;
+    }
+
+    @SubscribeEvent
+    public void onServerStopping(ServerStoppingEvent event) {
+        saveNow();
     }
 }
