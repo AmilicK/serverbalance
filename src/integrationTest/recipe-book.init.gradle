@@ -1,0 +1,18 @@
+// Real client/server regression in isolated directories; never package probe classes.
+gradle.projectsEvaluated {
+    def p = gradle.rootProject
+    p.sourceSets.main.java.srcDir('src/integrationTest/java')
+    def serverDir = new File(p.projectDir, 'build/recipe-book-server')
+    def clientDir = new File(p.projectDir, 'build/recipe-book-client')
+    serverDir.mkdirs(); clientDir.mkdirs()
+    new File(serverDir, 'eula.txt').text = 'eula=true\n'
+    new File(serverDir, 'server.properties').text = 'online-mode=false\nserver-ip=127.0.0.1\nserver-port=25585\nenable-rcon=false\nlevel-name=book-test\nview-distance=2\nsimulation-distance=2\npause-when-empty-seconds=0\ngenerate-structures=false\n'
+    new File(serverDir, 'ops.json').text = '[{"uuid":"380df991-f603-344c-a090-369bad2a924a","name":"Dev","level":4,"bypassesPlayerLimit":true}]'
+    new File(serverDir, 'whitelist.json').text = '[{"uuid":"380df991-f603-344c-a090-369bad2a924a","name":"Dev"}]'
+    new File(clientDir, 'options.txt').text = 'lang:en_us\nguiScale:2\nonboardAccessibility:false\nshowSubtitles:false\n'
+    p.neoForge.runs.server.gameDirectory = serverDir
+    p.neoForge.runs.client.gameDirectory = clientDir
+    p.tasks.named('runClient') {
+        doFirst { args += ['--quickPlayMultiplayer', '127.0.0.1:25585', '--width', '1280', '--height', '800'] }
+    }
+}

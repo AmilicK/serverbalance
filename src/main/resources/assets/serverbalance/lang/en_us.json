@@ -169,5 +169,14 @@
   "bal.pouch.full": "Potion Pouch is full (16 potions)",
   "bal.pouch.filled": "Potion added to the pouch (%1$s/16)",
   "bal.beacon.potion_slot": "Beacon potion",
-  "bal.beacon.potion_remaining": "Remaining: %1$s"
+  "bal.beacon.potion_remaining": "Remaining: %1$s",
+  "bal.book.open": "Recipe book",
+  "bal.book.brewing": "Brewing recipes",
+  "bal.book.saw": "Saw recipes",
+  "bal.book.search": "Search...",
+  "bal.book.filter": "All recipes / ingredients available",
+  "bal.book.fill": "Place ingredients",
+  "sbal.module.recipe_book": "Recipe books",
+  "sbal.module.desc.recipe_book": "Unlock all allowed recipes immediately",
+  "bal.book.clear_slots": "Clear incompatible brewing slots before selecting this recipe"
 }

@@ -169,5 +169,14 @@
   "bal.pouch.full": "Мешочек зелий полон (16 зелий)",
   "bal.pouch.filled": "Зелье добавлено в мешочек (%1$s/16)",
   "bal.beacon.potion_slot": "Зелье маяка",
-  "bal.beacon.potion_remaining": "Осталось: %1$s"
+  "bal.beacon.potion_remaining": "Осталось: %1$s",
+  "bal.book.open": "Книга рецептов",
+  "bal.book.brewing": "Зельеварение",
+  "bal.book.saw": "Рецепты пилы",
+  "bal.book.search": "Поиск...",
+  "bal.book.filter": "Все рецепты / есть ингредиенты",
+  "bal.book.fill": "Разложить ингредиенты",
+  "sbal.module.recipe_book": "Книги рецептов",
+  "sbal.module.desc.recipe_book": "Все разрешённые рецепты доступны сразу",
+  "bal.book.clear_slots": "Освободи несовместимые слоты зельеварки перед выбором рецепта"
 }

@@ -404,6 +404,9 @@ public final class BalanceConfig {
         bool(gbr, "notify_breaker", true, "Присылать обновление игроку, который ломал блок");
         bool(gbr, "resync_neighbors", true, "Также слать обновление для шести соседних блоков");
 
+        Module books = module("recipe_book", "Книги рецептов: все разрешённые рецепты доступны сразу");
+        bool(books, "unlock_all", true, "Открывать все рецепты при входе и перезагрузке датапаков без уведомлений");
+
         Module updater = module("updater", "Проверка обновлений мода на GitHub при запуске сервера");
         bool(updater, "enabled", true, "Проверять обновления при старте сервера и уведомлять опов в чате");
     }

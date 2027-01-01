@@ -149,6 +149,7 @@ public class ServerBalance {
         NeoForge.EVENT_BUS.register(new TorchMobEvents());
         NeoForge.EVENT_BUS.register(new BlockCheeseEvents());
         NeoForge.EVENT_BUS.register(new RicochetEvents());
+        NeoForge.EVENT_BUS.register(new RecipeBookEvents());
         NeoForge.EVENT_BUS.register(new ChunkSpawnLimitEvents());
         NeoForge.EVENT_BUS.register(ChunkSpawnLimit.get());
         NeoForge.EVENT_BUS.register(new PearlClipGuardEvents());
@@ -167,6 +168,7 @@ public class ServerBalance {
         // (and the client classes it references) from ever loading on a dedicated server.
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             NeoForge.EVENT_BUS.register(new BeaconHudRenderer());
+            NeoForge.EVENT_BUS.register(new com.serverbalance.client.WorkstationRecipeBook());
             NeoForge.EVENT_BUS.register(new PouchTooltipEvent());
             GraveRendererRegistry.register(modBus);
         }

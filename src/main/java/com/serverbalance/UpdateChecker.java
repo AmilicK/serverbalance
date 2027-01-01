@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public class UpdateChecker {
 
     /** Текущая версия мода — поднимается вместе с gradle.properties. */
-    public static final String CURRENT_VERSION = "1.0.22.4";
+    public static final String CURRENT_VERSION = "1.0.23";
 
     private static final String RELEASES_API = "https://api.github.com/repos/AmilicK/serverbalance/releases/latest";
     /** Версия из любого числа компонентов: 1.0.22, 1.0.21.1, 2.0.0.1 и т.д. */

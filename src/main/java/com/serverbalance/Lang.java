@@ -137,6 +137,8 @@ public final class Lang {
         put("sbal.module.collective_difficulty", "Collective difficulty");
         put("sbal.module.torch_mobs", "Torches");
         put("sbal.module.block_cheese", "Anti-cheese");
+        put("sbal.module.recipe_book", "Книги рецептов");
+        put("sbal.module.desc.recipe_book", "Все разрешённые рецепты доступны сразу");
         put("sbal.module.ricochet", "Рикошет");
         put("sbal.module.desc.ricochet", "Зачарование арбалета: стрела вылетает в ближайшую сущность после попадания");
         put("enchantment.serverbalance.ricochet", "Рикошет");
