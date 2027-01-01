@@ -46,3 +46,10 @@ repo/
 
 # CI: файлы workflows добавляются через веб-GitHub (OAuth-токен без workflow scope)
 .github/workflows/
+
+### Локальные скрипты запуска (не в репозиторий) ###
+*.bat
+!gradlew.bat
+
+### Случайные файлы ###
+nul

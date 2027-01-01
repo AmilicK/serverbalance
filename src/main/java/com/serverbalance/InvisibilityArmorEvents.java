@@ -23,8 +23,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * Зачарование «Невидимость» на броню (serverbalance:invisibility).
  * Если на игроке полный комплект брони с этим зачарованием и он зажат Shift (приседает),
- * на него накладывается эффект Невидимости. Как только игрок встаёт или снимает хоть одну
- * часть брони — невидимость пропадает.
+ * на него накладывается эффект Невидимости (короткий, обновляется пока условия выполнены).
+ * Когда игрок встаёт или снимает часть брони — обновление прекращается, и эффект
+ * истекает сам в течение секунды; чужой эффект (например, зелье) не снимается.
  *
  * <p>Важно: эффект накладывается и снимается только этим классом — зелье невидимости игрока
  * не трогается. Работает только на логическом сервере (регистрируется в общем блоке
@@ -53,7 +54,7 @@ public class InvisibilityArmorEvents {
         boolean sneaking = player.getPose() == Pose.CROUCHING;
         long now = player.level().getGameTime();
 
-        if (fullSet && sneaking) {
+        if (fullSet && sneaking && !player.isCreative()) {
             Long last = APPLIED_AT.get(player.getUUID());
             if (last == null || now - last > 1L) {
                 player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 20, 0,
@@ -61,10 +62,10 @@ public class InvisibilityArmorEvents {
                 APPLIED_AT.put(player.getUUID(), now);
             }
         } else {
-            Long last = APPLIED_AT.remove(player.getUUID());
-            if (last != null && player.hasEffect(MobEffects.INVISIBILITY)) {
-                player.removeEffect(MobEffects.INVISIBILITY);
-            }
+            // Эффект НЕ снимаем принудительно: наш короткий (20 тиков) эффект истечёт
+            // сам не позже секунды после вставания. Так мы не трогаем чужую
+            // невидимость — например, длинный эффект от выпитого зелья.
+            APPLIED_AT.remove(player.getUUID());
         }
     }
 

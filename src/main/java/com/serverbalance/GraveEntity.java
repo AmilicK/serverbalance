@@ -104,8 +104,11 @@ public class GraveEntity extends LivingEntity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
+        // Базовое состояние LivingEntity (здоровье и т.д.) читаем первыми.
+        super.readAdditionalSaveData(input);
         input.read("Owner", UUID_CODEC).ifPresent(this::setOwner);
         input.read("OwnerName", Codec.STRING).ifPresent(this::setOwnerName);
+        this.contents.clear();
         input.listOrEmpty("Items", ItemStack.CODEC).stream().forEach(this::addItem);
         this.age = input.getInt("Age").orElse(0);
         this.lifetime = input.getInt("Lifetime").orElse(0);
@@ -113,6 +116,8 @@ public class GraveEntity extends LivingEntity {
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
+        // Базовое состояние LivingEntity должно попадать в NBT.
+        super.addAdditionalSaveData(output);
         if (owner != null) {
             output.store("Owner", UUID_CODEC, owner);
         }

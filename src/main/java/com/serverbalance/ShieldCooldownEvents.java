@@ -14,6 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Кулдаун щита после отжатия: показывает, сколько тиков ещё нельзя поднять щит.
@@ -88,12 +89,9 @@ public class ShieldCooldownEvents {
     }
 
     @SubscribeEvent
-    public void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide()) {
-            return;
-        }
-        // Clean up expired entries to keep the map small.
-        SHIELD_COOLDOWN.entrySet().removeIf(entry -> player.level().getGameTime() >= entry.getValue());
+    public void onServerTick(ServerTickEvent.Post event) {
+        long now = event.getServer().getTickCount();
+        // Очистка истёкших записей один раз за тик сервера (а не на каждого игрока).
+        SHIELD_COOLDOWN.entrySet().removeIf(entry -> now >= entry.getValue());
     }
 }

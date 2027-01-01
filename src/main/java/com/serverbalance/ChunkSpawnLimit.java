@@ -24,6 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -68,6 +69,21 @@ public final class ChunkSpawnLimit {
     private ChunkSpawnLimit() {
     }
 
+    /** Переприменяет настройки из конфига к уже загруженному экземпляру (без перезапуска сервера). */
+    public static void reconfigure(MinecraftServer srv) {
+        ChunkSpawnLimit st = INSTANCE;
+        if (st == null) {
+            return;
+        }
+        st.enabled = BalanceConfig.bool("chunk_spawn_limit", "enabled");
+        st.killsPerDay = BalanceConfig.integer("chunk_spawn_limit", "kills_per_day");
+        st.blockDays = BalanceConfig.integer("chunk_spawn_limit", "block_days");
+        st.radius = BalanceConfig.integer("chunk_spawn_limit", "radius_chunks");
+        st.dirty = true;
+        ServerBalance.LOGGER.info("chunk_spawn_limit: settings reapplied (enabled={}, kills/day={}, block_days={}, radius={})",
+                st.enabled, st.killsPerDay, st.blockDays, st.radius);
+    }
+
     public static ChunkSpawnLimit get() {
         return INSTANCE;
     }
@@ -83,6 +99,7 @@ public final class ChunkSpawnLimit {
         st.server = srv;
         st.file = srv.getWorldPath(LevelResource.ROOT).resolve("serverbalance_chunk_spawn.json");
         st.read();
+        st.pruneNonHostile(srv.overworld());
         st.lastSaveTick = srv.getTickCount();
         INSTANCE = st;
         ServerBalance.LOGGER.info("chunk_spawn_limit: state loaded from {}", st.file);
@@ -313,7 +330,14 @@ public final class ChunkSpawnLimit {
     private void prune(long currentDay) {
         long removed = 0;
         // Убийства нужны только для текущего дня — старые записи дня больше не влияют на лимит.
-        removed += dayKills.entrySet().removeIf(e -> Long.parseLong(e.getKey().substring(e.getKey().lastIndexOf(":") + 1)) < currentDay) ? 1 : 0;
+        // Ключи вида "dim|x,z:dayNum"; защита от битых ключей.
+        removed += dayKills.entrySet().removeIf(e -> {
+            try {
+                return Long.parseLong(e.getKey().substring(e.getKey().lastIndexOf(":") + 1)) < currentDay;
+            } catch (NumberFormatException ignored) {
+                return true;
+            }
+        }) ? 1 : 0;
         // Блокировки с истёкшим сроком больше не проверяются — удаляем.
         removed += blockedUntil.entrySet().removeIf(e -> e.getValue() <= currentDay) ? 1 : 0;
         if (removed > 0) {
@@ -328,6 +352,32 @@ public final class ChunkSpawnLimit {
     private static String chunkKey(ServerLevel level, ChunkPos pos) {
         Identifier dim = level.dimension().identifier();
         return dim + "|" + pos.x() + "," + pos.z();
+    }
+
+    /** Удаляет из состояния учёт и блокировки мирных (не враждебных) мобов — лимит только на враждебных. */
+    private void pruneNonHostile(ServerLevel level) {
+        boolean dayChanged = dayKills.entrySet().removeIf(e -> {
+            e.getValue().entrySet().removeIf(entry -> !isHostile(level, entry.getKey()));
+            return e.getValue().isEmpty();
+        });
+        boolean blockChanged = blockedUntil.entrySet().removeIf(e -> {
+            String typePath = e.getKey().substring(e.getKey().lastIndexOf('|') + 1);
+            return !isHostile(level, typePath);
+        });
+        dirty = dirty || dayChanged || blockChanged;
+    }
+
+    private static boolean isHostile(ServerLevel level, String typePath) {
+        try {
+            Identifier id = Identifier.parse(typePath);
+            Holder<EntityType<?>> holder = level.registryAccess()
+                    .lookupOrThrow(Registries.ENTITY_TYPE)
+                    .get(id)
+                    .orElse(null);
+            return holder != null && holder.value().getCategory() == MobCategory.MONSTER;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private static int getInt(JsonObject o, String key, int def) {

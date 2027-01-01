@@ -23,10 +23,11 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public class UpdateChecker {
 
     /** Текущая версия мода — поднимается вместе с gradle.properties. */
-    public static final String CURRENT_VERSION = "1.0.22";
+    public static final String CURRENT_VERSION = "1.0.22.4";
 
     private static final String RELEASES_API = "https://api.github.com/repos/AmilicK/serverbalance/releases/latest";
-    private static final Pattern TAG = Pattern.compile("\"tag_name\"\\s*:\\s*\"v?(\\d+\\.\\d+\\.\\d+)\"");
+    /** Версия из любого числа компонентов: 1.0.22, 1.0.21.1, 2.0.0.1 и т.д. */
+    private static final Pattern TAG = Pattern.compile("\"tag_name\"\\s*:\\s*\"v?(\\d+(?:\\.\\d+)*)\"");
 
     public UpdateChecker() {
     }
@@ -64,14 +65,17 @@ public class UpdateChecker {
             }
             String remote = m.group(1);
             if (isNewer(remote, CURRENT_VERSION)) {
-                Component msg = Component.translatable("bal.updater.update", remote, CURRENT_VERSION,
-                        "https://github.com/AmilicK/serverbalance/releases/latest");
                 ServerBalance.LOGGER.info("serverbalance: новая версия мода v{} (у вас v{})", remote, CURRENT_VERSION);
-                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    if (hasOpLevel(player)) {
-                        player.sendSystemMessage(msg);
+                // Список игроков доступен только из потока сервера.
+                server.execute(() -> {
+                    Component msg = Component.translatable("bal.updater.update", remote, CURRENT_VERSION,
+                            "https://github.com/AmilicK/serverbalance/releases/latest");
+                    for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                        if (hasOpLevel(player)) {
+                            player.sendSystemMessage(msg);
+                        }
                     }
-                }
+                });
             } else {
                 ServerBalance.LOGGER.info("serverbalance: проверка обновлений — у вас последняя версия v{}", CURRENT_VERSION);
             }
@@ -81,7 +85,8 @@ public class UpdateChecker {
     }
 
     /**
-     * Сравнение версий вида 1.0.3 / 1.0.10. remote > local → true.
+     * Числовое сравнение версий с любым числом компонентов (1.0.3 / 1.0.10 / 1.0.21.1).
+     * remote > local → true.
      */
     private static boolean isNewer(String remote, String local) {
         String[] r = remote.split("\\.");

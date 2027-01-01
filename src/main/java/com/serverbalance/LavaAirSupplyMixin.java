@@ -1,4 +1,4 @@
-package com.serverbalance.mixin;
+package com.serverbalance;
 
 import com.serverbalance.BalanceConfig;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 public class LavaAirSupplyMixin {
 
     @SubscribeEvent
-    public static void onLivingBreathe(LivingBreatheEvent event) {
+    public void onLivingBreathe(LivingBreatheEvent event) {
         if (!BalanceConfig.bool("lava_air", "enabled")) {
             return;
         }

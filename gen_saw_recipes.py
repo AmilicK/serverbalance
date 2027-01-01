@@ -156,6 +156,12 @@ def main():
         json.dump(keys, fh, indent=2, ensure_ascii=False)
         fh.write('\n')
     print('=== BAN LIST written (%d keys) -> %s ===' % (len(keys), ban_path))
+    java_path = os.path.join(os.path.dirname(__file__), 'src/main/java/com/serverbalance/SawRecipeBans.java')
+    with open(java_path, 'w', encoding='utf-8') as fh:
+        fh.write('package com.serverbalance;\n\n/** Generated from assets/serverbalance/banned_crafting_recipes.json. */\npublic final class SawRecipeBans {\n    private SawRecipeBans() {}\n    public static final String[] IDS = {\n')
+        for key in keys:
+            fh.write('        ' + json.dumps(key) + ',\n')
+        fh.write('    };\n}\n')
 
 
 if __name__ == '__main__':

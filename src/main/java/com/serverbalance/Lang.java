@@ -126,7 +126,8 @@ public final class Lang {
         // --- sleep ---
         put("bal.sleep.no_heavy_armor", "Cannot sleep in heavy armor");
         put("bal.sleep.no_armor", "Cannot sleep in armor");
-        put("bal.sleep.cooldown", "Cannot sleep every night. Rest available in %1$s:%2$s");
+        // Консольная карта использует MessageFormat ({0}); в lang/*.json — %1$s.
+        put("bal.sleep.cooldown", "Cannot sleep every night. Rest available in {0}");
         put("bal.sleep.hunger_cost", "Sleep burned satiety: -{0} hunger");
 
         // --- updater ---
@@ -180,6 +181,7 @@ public final class Lang {
         put("sbal.cmd.heat_added", "Heat +{0}; global_penalty = {1}");
         put("sbal.cmd.villager_ready", "Villager {0} is ready to restock trades.");
         put("sbal.err.villager_not_found", "No villager near that player.");
+        put("sbal.err.villager_routine_disabled", "villager_routine module is disabled — diagnostics unavailable");
         put("bal.villager.trade_open", "This villager won't trade yet: {0}");
         put("bal.threat.tier_up", "Server threat rises to tier {1} (WorldThreat {2}) — caused by {0}");
         put("bal.threat.tier_up_anon", "Server threat rises to tier {1} (WorldThreat {2})");
@@ -191,6 +193,8 @@ public final class Lang {
         put("bal.pouch.title", "Potion Pouch");
         put("bal.pouch.tooltip", "Potion Pouch — {0} potion(s)");
         put("bal.pouch.empty", "Potion Pouch is empty");
+        put("bal.pouch.full", "Potion Pouch is full (16 potions)");
+        put("bal.pouch.filled", "Potion added to the pouch ({0}/16)");
         put("bal.pouch.drink_last", "Drank last potion from pouch");
         put("bal.pouch.drink_first", "Drank first potion from pouch");
         put("bal.pouch.no_potions", "Potion Pouch is empty");
@@ -209,10 +213,19 @@ public final class Lang {
         }
         String en = EN.getOrDefault(key, key);
         if (args.length > 0) {
+            // Консольная ветка — MessageFormat, шаблоны здесь в стиле {0}.
+            // Компоненты превращаем в текст, апострофы экранируем (иначе MessageFormat
+            // считает их началом литерального блока и глотает часть строки).
+            Object[] consoleArgs = new Object[args.length];
+            for (int i = 0; i < args.length; i++) {
+                Object arg = args[i];
+                String text = arg instanceof Component component ? component.getString() : String.valueOf(arg);
+                consoleArgs[i] = text.replace("'", "''");
+            }
             try {
-                en = MessageFormat.format(en, args);
+                en = MessageFormat.format(en.replace("'", "''"), consoleArgs);
             } catch (IllegalArgumentException ignored) {
-                // fall back to raw template
+                // при ошибке формата возвращаем сырой шаблон
             }
         }
         return Component.literal(en);

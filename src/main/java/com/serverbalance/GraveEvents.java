@@ -11,7 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -80,16 +79,20 @@ public class GraveEvents {
         if (!(target instanceof GraveEntity grave)) {
             return;
         }
-        Entity attacker = event.getEntity();
-        if (!(attacker instanceof Player player)) {
-            return; // только игрок может ломать гробницу и забирать вещи
+        // Выдача вещей, discard и сообщение — только на логическом сервере.
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
+            return;
         }
 
-        event.setCanceled(true); // наносим урон только nosotros — отдаём вещи
+        event.setCanceled(true); // урона нет — вместо него отдаём вещи
 
         List<ItemStack> items = grave.takeAll();
         for (ItemStack stack : items) {
+            if (stack.isEmpty()) {
+                continue;
+            }
             if (!player.addItem(stack)) {
+                // Полный инвентарь: выбрасываем непустой остаток рядом с игроком.
                 levelSpawnDrop(player.level(), player.getX(), player.getY(), player.getZ(), stack);
             }
         }

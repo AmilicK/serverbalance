@@ -9,10 +9,16 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Убирает ограничение наковальни на уровень («Too expensive» при стоимости > 39).
- * Перехватывает запись пустого результата в слот результата наковальни: если стоимость
+ *
+ * <p>Перехватывает запись пустого результата в слот результата наковальни: если стоимость
  * превышает 39, ванильный код сбрасывает результат в ItemStack.EMPTY. Мы пропускаем эту
  * запись только в этом случае, поэтому остальные случаи очистки слота (несовместимые предметы
- * и т.д.) работают нормально.
+ * и т.д.) работают нормально.</p>
+ *
+ * <p>Примечание: перехват записи в слот происходит после того, как ванильный код уже
+ * назначил {@code result = ItemStack.EMPTY}. Это означает, что предметы на входе могут быть
+ * потрачены, а результат не появится. Полноценное удаление лимита требует перехвата расчёта
+ * стоимости до проверки {@code cost >= 40}, что пока не реализовано.</p>
  */
 @Mixin(AnvilMenu.class)
 public class AnvilCostLimitMixin {
@@ -26,8 +32,6 @@ public class AnvilCostLimitMixin {
     )
     private void skipEmptyResultWhenTooExpensive(ResultContainer container, int slot, ItemStack stack) {
         AnvilMenu self = (AnvilMenu) (Object) this;
-        // Проверяем стоимость через доступ к приватному полю cost
-        // cost — это IntegerProperty / ContainerData, у которого есть метод get()
         try {
             java.lang.reflect.Field costField = AnvilMenu.class.getDeclaredField("cost");
             costField.setAccessible(true);

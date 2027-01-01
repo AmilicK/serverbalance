@@ -85,7 +85,7 @@ public class ElytraEvents {
                 int threshold = BalanceConfig.integer("elytra", "fatigue_threshold_ticks");
                 if (threshold > 0 && state.elytraFlightTicks >= threshold) {
                     int duration = BalanceConfig.integer("elytra", "fatigue_duration_ticks");
-                    if (duration > 0) {
+                    if (duration > 0 && !player.isCreative()) {
                         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, duration,
                                 BalanceConfig.integer("elytra", "fatigue_slowness_amp"), false, true, true));
                         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration,

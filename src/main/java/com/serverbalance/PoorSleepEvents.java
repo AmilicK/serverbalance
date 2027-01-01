@@ -31,7 +31,7 @@ import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
  * <p>Кровать считается "плохой", если хотя бы один её блок:
  * <ul>
  *   <li>находится под открытым небом ({@link Level#canSeeSky});</li>
- *   <li>освещён слабее, чем на 7 единиц ({@link Level#getMaxLocalRawBrightness}).</li>
+ *   <li>освещён слабее порога настройки light_threshold ({@link Level#getMaxLocalRawBrightness}).</li>
  * </p>
  *
  * <p>При засыпании на плохой кровати игрок получает уведомление, а сам сон не засчитывается:
@@ -40,7 +40,11 @@ import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 public class PoorSleepEvents {
 
     private static final Map<UUID, Integer> BAD_TIME_SINCE_REST = new ConcurrentHashMap<>();
-    private static final int MIN_LIGHT = 7;
+
+    /** Порог света из конфига (poor_sleep.light_threshold, по умолчанию 7). */
+    private static int minLight() {
+        return BalanceConfig.integer("poor_sleep", "light_threshold");
+    }
 
     public PoorSleepEvents() {
     }
@@ -77,7 +81,7 @@ public class PoorSleepEvents {
             if (level.canSeeSky(b)) {
                 return true;
             }
-            if (level.getMaxLocalRawBrightness(b) < MIN_LIGHT) {
+            if (level.getMaxLocalRawBrightness(b) < minLight()) {
                 return true;
             }
         }
@@ -109,6 +113,9 @@ public class PoorSleepEvents {
             return;
         }
         if (!poorBed(level, pos, state)) {
+            // Попытка сна на хорошей кровати — прежняя «плохая» отметка сбрасывается,
+            // иначе она пережила бы отказ и испортила следующий хороший сон.
+            BAD_TIME_SINCE_REST.remove(player.getUUID());
             return;
         }
 

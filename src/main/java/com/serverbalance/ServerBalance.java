@@ -10,10 +10,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -22,7 +20,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -32,7 +29,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import com.serverbalance.mixin.LavaAirSupplyMixin;
+import com.serverbalance.LavaAirSupplyMixin;
 import com.serverbalance.beacon.BeaconPotionAccess;
 import com.serverbalance.beacon.BeaconPotionItemHandler;
 import com.serverbalance.ChunkSpawnLimit;
@@ -42,7 +39,6 @@ import com.serverbalance.EndOreFeature;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -77,10 +73,8 @@ public class ServerBalance {
     public static final DeferredHolder<Block, Block> END_ORE = BLOCKS.register("end_ore",
             () -> new EndOreBlock(BlockBehaviour.Properties.of()
                     .strength(6.0F, 1200.0F)
-                    .sound(BlockSoundSets.STONE)
-                    .requiresCorrectToolForDrops()
+                    .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(MODID, "end_ore")))
             ));
-
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<? extends Feature>> END_ORE_FEATURE =
             FEATURE_TYPES.register("end_ore", () -> EndOreFeature.CODEC);
 
@@ -93,15 +87,13 @@ public class ServerBalance {
                             Identifier.fromNamespaceAndPath(MODID, "grave"))));
 
     public static final DeferredItem<Item> ALCHEMIST_BELT = ITEMS.registerItem("alchemist_belt", Item::new,
-            props -> props.stacksTo(1).rarity(Rarity.UNCOMMON)
-                    .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.LEGS)
-                            .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
-                            .setDamageOnHurt(false)
-                            .build()));
+            props -> props.stacksTo(1).rarity(Rarity.UNCOMMON));
 
     public static final DeferredItem<Item> END_ORE_ITEM = ITEMS.register("end_ore",
             () -> new net.minecraft.world.item.BlockItem(END_ORE.get(),
-                    new Item.Properties().stacksTo(64)));
+                    new Item.Properties().stacksTo(64)
+                            .setId(ResourceKey.create(Registries.ITEM,
+                                    Identifier.fromNamespaceAndPath(MODID, "end_ore")))));
 
     public static final DeferredHolder<MobEffect, MobEffect> ANTI_TELEPORT = EFFECTS.register("anti_teleport",
             () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8A5CFF) {});
@@ -135,6 +127,7 @@ public class ServerBalance {
         BLOCKS.register(modBus);
         modBus.addListener(this::registerCapabilities);
         modBus.addListener(this::onEntityAttributeCreation);
+        // modBus.addListener(new CreativeTabEvents()::onBuildContents); // TODO: API не найдено в NeoForge 26.4.1
         EFFECTS.register(modBus);
         ATTACHMENTS.register(modBus);
         FEATURE_TYPES.register(modBus);

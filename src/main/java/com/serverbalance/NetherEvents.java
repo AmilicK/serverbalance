@@ -41,11 +41,13 @@ public class NetherEvents {
             return;
         }
         int duration = BalanceConfig.integer("nether", "effect_refresh_ticks");
-        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration,
-                BalanceConfig.integer("nether", "weakness_amp"), true, true, true));
-        player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, duration,
-                BalanceConfig.integer("nether", "mining_fatigue_amp"), true, true, true));
-        if (BalanceConfig.bool("nether", "nausea_enabled")) {
+        if (!player.isCreative()) {
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration,
+                    BalanceConfig.integer("nether", "weakness_amp"), true, true, true));
+            player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, duration,
+                    BalanceConfig.integer("nether", "mining_fatigue_amp"), true, true, true));
+        }
+        if (BalanceConfig.bool("nether", "nausea_enabled") && !player.isCreative()) {
             player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, duration,
                     BalanceConfig.integer("nether", "nausea_amp"), true, true, true));
         }

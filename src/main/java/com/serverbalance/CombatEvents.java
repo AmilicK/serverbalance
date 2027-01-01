@@ -118,8 +118,10 @@ public class CombatEvents {
         } else {
             player.setData(ServerBalance.TOTEM_READY_AT.get(), now + cooldownTicks);
             // Таймер болезни тотема показывается эффектом (иконка: тотем с красными глазами).
-            player.addEffect(new MobEffectInstance(ServerBalance.TOTEM_SICKNESS,
-                    cooldownTicks, 0, false, true, true));
+            if (!player.isCreative()) {
+                player.addEffect(new MobEffectInstance(ServerBalance.TOTEM_SICKNESS,
+                        cooldownTicks, 0, false, true, true));
+            }
             player.sendOverlayMessage(Component.translatable("bal.combat.totem_saved",
                     cooldownTicks / 20 / 60).withStyle(ChatFormatting.GOLD));
         }

@@ -136,10 +136,10 @@ public class HallucinationEvents {
         long now = server.overworld().getGameTime();
         int dur = BalanceConfig.integer("liminal", "hallucination_ticks");
         HALLUCINATION_ENDS.put(player.getUUID(), now + dur);
-        if (BalanceConfig.bool("liminal", "nausea")) {
+        if (BalanceConfig.bool("liminal", "nausea") && !player.isCreative()) {
             player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, dur, 0, false, false, true));
         }
-        if (BalanceConfig.bool("liminal", "darkness")) {
+        if (BalanceConfig.bool("liminal", "darkness") && !player.isCreative()) {
             player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, dur, 0, false, false, true));
         }
         PENDING_ECHO.remove(player.getUUID());

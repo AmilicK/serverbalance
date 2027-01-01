@@ -372,6 +372,9 @@ public class CollectiveDifficultyEvents {
         if (threat < 0.85) {
             return;
         }
+        if (player.isCreative()) {
+            return;
+        }
         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 0, false, true));
     }

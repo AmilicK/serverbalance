@@ -55,12 +55,16 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *
  * <p>The alchemist belt was reworked into a {@linkplain #isPouch(ItemStack) pouch}
  * (`serverbalance:alchemist_belt`) that stores up to 16 potions in its custom data.
- * Hovering shows the contents; right-click drinks the last potion, Shift+right-click
- * drinks the first.</p>
+ * Hovering shows the contents; right-click with a potion in the offhand fills the
+ * pouch; right-click drinks the last potion, Shift+right-click drinks the first.</p>
  */
 public class AlchemyEvents {
 
     private static final String POUCH_CONTENTS = "serverbalance:contents";
+    /** Вместимость мешочка (зелий) — берётся из конфига модуля alchemy. */
+    private static int pouchMaxSlots() {
+        return BalanceConfig.integer("alchemy", "pouch_capacity");
+    }
 
     // ---------------------------------------------------------------------------------------------
     // Helpers
@@ -112,7 +116,7 @@ public class AlchemyEvents {
         int lvl = (int) Math.round(level);
         if (lvl <= 0) {
             player.removeEffect(ServerBalance.TOXICITY_EFFECT);
-        } else {
+        } else if (!player.isCreative()) {
             int amp = Math.min(99, lvl - 1);
             player.addEffect(new MobEffectInstance(ServerBalance.TOXICITY_EFFECT, 60, amp, false, true, true));
         }
@@ -126,14 +130,16 @@ public class AlchemyEvents {
         int poison = BalanceConfig.integer("alchemy", "overdose_poison_ticks");
         int nausea = BalanceConfig.integer("alchemy", "overdose_nausea_ticks");
         int weakness = BalanceConfig.integer("alchemy", "overdose_weakness_ticks");
-        if (poison > 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.POISON, poison, 0));
-        }
-        if (nausea > 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, nausea, 0));
-        }
-        if (weakness > 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, weakness, 0));
+        if (!player.isCreative()) {
+            if (poison > 0) {
+                player.addEffect(new MobEffectInstance(MobEffects.POISON, poison, 0));
+            }
+            if (nausea > 0) {
+                player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, nausea, 0));
+            }
+            if (weakness > 0) {
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, weakness, 0));
+            }
         }
         double damage = BalanceConfig.dbl("alchemy", "overdose_damage");
         if (damage > 0.0) {
@@ -156,7 +162,10 @@ public class AlchemyEvents {
     }
 
     private static void writeContents(ItemStack pouch, ListTag contents) {
-        CompoundTag tag = new CompoundTag();
+        // Сохраняем прочие ключи custom_data — заменяем только наш список содержимого.
+        CompoundTag tag = pouch.get(DataComponents.CUSTOM_DATA) != null
+                ? pouch.get(DataComponents.CUSTOM_DATA).copyTag()
+                : new CompoundTag();
         tag.put(POUCH_CONTENTS, contents);
         pouch.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
@@ -168,6 +177,16 @@ public class AlchemyEvents {
             return compoundTag;
         }
         return new CompoundTag();
+    }
+
+    /** null, если сериализация не удалась (нельзя списывать предмет без успешной записи). */
+    private static @org.jspecify.annotations.Nullable CompoundTag tryStackToTag(ItemStack stack) {
+        DataResult<Tag> encoded = ItemStack.CODEC.encodeStart(NbtOps.INSTANCE, stack);
+        Optional<Tag> opt = encoded.result();
+        if (opt.isPresent() && opt.get() instanceof CompoundTag compoundTag && !compoundTag.isEmpty()) {
+            return compoundTag;
+        }
+        return null;
     }
 
     private static ItemStack tagToStack(RegistryAccess registryAccess, CompoundTag tag) {
@@ -195,6 +214,13 @@ public class AlchemyEvents {
         }
         ItemStack stack = event.getItemStack();
         if (!isPouch(stack)) {
+            return;
+        }
+
+        // Наполнение: ПКМ мешочком, когда во второй руке зелье с эффектами.
+        if (fillPouch(player, stack)) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
             return;
         }
 
@@ -237,11 +263,44 @@ public class AlchemyEvents {
             player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), bottle));
         }
 
+        int remaining = contents.size();
         player.sendOverlayMessage(Component.translatable(
-                player.isShiftKeyDown() ? "bal.pouch.drink_first" : "bal.pouch.drink_last")
+                player.isShiftKeyDown() ? "bal.pouch.drink_first" : "bal.pouch.drink_last",
+                remaining)
                 .withStyle(ChatFormatting.GREEN));
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
+    }
+
+    /**
+     * Наполнение мешочка: зелье из второй руки добавляется в содержимое.
+     * Сначала успешная сериализация, затем списание предмета. Возвращает true,
+     * если событие обработано (в т.ч. когда мешочек полон).
+     */
+    private static boolean fillPouch(ServerPlayer player, ItemStack pouch) {
+        ItemStack offhand = player.getItemInHand(InteractionHand.OFF_HAND);
+        if (!isPotion(offhand) || !hasEffects(offhand)) {
+            return false;
+        }
+        ListTag contents = readContents(pouch);
+        if (contents.size() >= pouchMaxSlots()) {
+            player.sendOverlayMessage(Component.translatable("bal.pouch.full")
+                    .withStyle(ChatFormatting.RED));
+            return true;
+        }
+        CompoundTag entry = tryStackToTag(offhand.copyWithCount(1));
+        if (entry == null) {
+            // Сериализация не удалась — предмет не списываем, ничего не меняем.
+            return true;
+        }
+        contents.add(entry);
+        writeContents(pouch, contents);
+        offhand.shrink(1);
+        player.sendOverlayMessage(Component.translatable("bal.pouch.filled", contents.size())
+                .withStyle(ChatFormatting.GREEN));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                net.minecraft.sounds.SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 0.8F, 1.0F);
+        return true;
     }
 
     // ---------------------------------------------------------------------------------------------

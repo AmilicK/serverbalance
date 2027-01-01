@@ -225,6 +225,7 @@ public final class BalanceConfig {
         bool(alchemy, "cauldron_include_self", true, "Применять эффект и к самому игроку");
         bool(alchemy, "special_potions_enabled", true, "Зелья анти-телепорта и анти-увядания");
         integer(alchemy, "special_potion_duration_ticks", 6000, 20, 120000, "Длительность спецэффектов (6000 = 5 минут)");
+        integer(alchemy, "pouch_capacity", 16, 1, 64, "Вместимость мешочка зелий (сколько зелий хранит)");
         integer(alchemy, "overdose_poison_ticks", 100, 0, 1200, "Отравление при передозировке");
         integer(alchemy, "overdose_nausea_ticks", 200, 0, 1200, "Тошнота при передозировке");
         integer(alchemy, "overdose_weakness_ticks", 200, 0, 1200, "Слабость при передозировке");
@@ -357,8 +358,8 @@ public final class BalanceConfig {
 
         Module rc = module("ricochet", "Зачарование «Рикошет» на арбалет: стрела вылетает в ближайшую сущность после попадания");
         bool(rc, "enabled", true, "Включить механику");
-        dbl(rc, "damage_decay_pct", 10.0, 0.0, 100.0, "Уменьшение урона каждой следующей цели в процентах");
-        dbl(rc, "base_damage", 6.0, 0.0, 50.0, "Базовый урон стрелы рикошета, если не удаётся определить урон выстрела");
+        dbl(rc, "damage_decay_pct", 15.0, 0.0, 100.0, "Уменьшение урона каждой следующей цели в процентах");
+        dbl(rc, "base_damage", 6.0, 0.0, 50.0, "Урон первого попадания стрелы с рикошетом до учёта брони");
 
         Module pcg = module("pearl_clip_guard", "Защита от клипа эндер-жемчугом: отмена телепорта в тесный зазор или вплотную к двери/люку/полублоку");
         bool(pcg, "enabled", true, "Включить механику");

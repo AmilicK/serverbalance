@@ -233,6 +233,9 @@ public class BalanceCommands {
         BalanceConfig.save();
         source.sendSuccess(() -> Lang.t(source, "sbal.cmd.saved", setting.module, setting.key, setting.valueString())
                 .withStyle(ChatFormatting.GREEN), true);
+        if ("chunk_spawn_limit".equals(moduleName)) {
+            ChunkSpawnLimit.reconfigure(source.getServer());
+        }
         return 1;
     }
 
@@ -253,6 +256,9 @@ public class BalanceCommands {
         BalanceConfig.save();
         source.sendSuccess(() -> Lang.t(source, newValue ? "sbal.cmd.toggled_on" : "sbal.cmd.toggled_off", module.name)
                 .withStyle(newValue ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+        if ("chunk_spawn_limit".equals(moduleName)) {
+            ChunkSpawnLimit.reconfigure(source.getServer());
+        }
         return 1;
     }
 
@@ -267,6 +273,9 @@ public class BalanceCommands {
             setting.reset();
         }
         BalanceConfig.save();
+        if ("chunk_spawn_limit".equals(moduleName)) {
+            ChunkSpawnLimit.reconfigure(source.getServer());
+        }
         source.sendSuccess(() -> Lang.t(source, "sbal.cmd.reset_module", module.name)
                 .withStyle(ChatFormatting.GREEN), true);
         return 1;
@@ -401,13 +410,18 @@ public class BalanceCommands {
             source.sendFailure(Lang.t(source, "sbal.err.player_not_found"));
             return 0;
         }
+        // Выбираем ближайшего жителя, а не первого из списка.
         var entities = target.level().getEntitiesOfClass(
                 net.minecraft.world.entity.npc.villager.Villager.class,
                 target.getBoundingBox().inflate(8.0));
         net.minecraft.world.entity.npc.villager.Villager villager = null;
+        double best = Double.MAX_VALUE;
         for (var v : entities) {
-            villager = v;
-            break;
+            double d = v.distanceToSqr(target);
+            if (d < best) {
+                best = d;
+                villager = v;
+            }
         }
         if (villager == null) {
             source.sendFailure(Lang.t(source, "sbal.err.villager_not_found"));

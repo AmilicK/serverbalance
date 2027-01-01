@@ -7,20 +7,18 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.nio.charset.StandardCharsets;
@@ -111,32 +109,62 @@ public final class VillagerLifeGate {
         }
     }
 
+    /** День по игровым тикам (единая формула для записи и чтения состояния). */
+    private static long dayOf(Level level) {
+        return level.getGameTime() / 24000L;
+    }
+
+    /**
+     * Состояние жителя с приведением дня к текущему перед любым чтением/записью:
+     * флаги вчерашнего дня не учитываются при проверке рестока новым утром.
+     */
+    private static VillagerData stateOf(Villager villager) {
+        VillagerData st = STATES.get(villager.getUUID());
+        if (st == null) {
+            return null;
+        }
+        long day = villager.level() instanceof ServerLevel sl ? dayOf(sl) : -1L;
+        if (day >= 0 && st.day != day) {
+            st.reset();
+            st.day = day;
+        }
+        return st;
+    }
+
+    /** Факт реальной работы сегодня — вызывается из WorkAtPoiRestockMixin в начале WorkAtPoi.start. */
+    public static void markWorked(Villager villager) {
+        if (!BalanceConfig.bool("villager_routine", "enabled")
+                || !(villager.level() instanceof ServerLevel level)) {
+            return;
+        }
+        VillagerData st = of(villager);
+        st.day = dayOf(level);
+        st.worked = true;
+    }
+
     /** Вызывается каждый тик для каждого жителя (из EntityTickEvent.Post). */
     public static void tick(Villager villager) {
+        if (!BalanceConfig.bool("villager_routine", "enabled")) {
+            return;
+        }
         ServerLevel level = villager.level() instanceof ServerLevel sl ? sl : null;
         if (level == null) {
             return;
         }
         VillagerData st = of(villager);
-        long day = level.getGameTime() / 24000L;
+        long day = dayOf(level);
         if (st.day != day) {
             st.reset();
             st.day = day;
         }
 
-        if (BalanceConfig.bool("villager_routine", "require_sleep") && villager.isSleeping()) {
+        // Сон записывается всегда (а не только при require_sleep): profession_change_after_sleep
+        // может требовать сон независимо от ограничения рестока.
+        if (villager.isSleeping()) {
             st.slept = true;
         }
-        if (BalanceConfig.bool("villager_routine", "require_work")) {
-            var mem = villager.getBrain().getMemory(MemoryModuleType.LAST_WORKED_AT_POI);
-            if (mem.isPresent()) {
-                // В ванильном коде LAST_WORKED_AT_POI хранит только позицию (GlobalPos)
-                // Для точной проверки времени работы нужно кастомное хранилище
-                // Пока считаем, что если память есть — работа был когда-то
-                st.worked = true;
-            }
-        }
-        if (BalanceConfig.bool("villager_routine", "require_walk")) {
+        // Работа фиксируется в WorkAtPoi.start (см. markWorked) — факт поведения, а не памяти.
+        if (BalanceConfig.bool("villager_routine", "require_walk") && !st.walked) {
             if (st.lastPos == net.minecraft.world.phys.Vec3.ZERO) {
                 st.lastPos = villager.position();
             } else {
@@ -149,12 +177,13 @@ public final class VillagerLifeGate {
             st.lastPos = villager.position();
         }
 
-        if (BalanceConfig.bool("villager_routine", "require_social")
+        // Поиск соседей — дорогой запрос: пропускаем, если условие уже выполнено сегодня.
+        if (BalanceConfig.bool("villager_routine", "require_social") && !st.socialized
                 && level.getEntitiesOfClass(Villager.class,
                         villager.getBoundingBox().inflate(socialRadius())).size() > 1) {
             st.socialized = true;
         }
-        if (BalanceConfig.bool("villager_routine", "require_sky")
+        if (BalanceConfig.bool("villager_routine", "require_sky") && !st.sky
                 && level.canSeeSky(villager.blockPosition())) {
             st.sky = true;
         }
@@ -170,7 +199,7 @@ public final class VillagerLifeGate {
         if (!BalanceConfig.bool("villager_routine", "enabled")) {
             return true;
         }
-        VillagerData st = STATES.get(villager.getUUID());
+        VillagerData st = stateOf(villager);
         if (st == null) {
             return false;
         }
@@ -200,37 +229,51 @@ public final class VillagerLifeGate {
         if (!BalanceConfig.bool("villager_routine", "profession_change_after_sleep")) {
             return true;
         }
-        VillagerData st = STATES.get(villager.getUUID());
+        VillagerData st = stateOf(villager);
         return st != null && st.slept;
     }
 
     /** Сообщить игроку, чего не хватает жителю для рестока. */
     public static Component missingReason(Villager villager, ServerPlayer player) {
-        VillagerData st = STATES.get(villager.getUUID());
+        if (!BalanceConfig.bool("villager_routine", "enabled")) {
+            // Диагностика честно сообщает, что рутина выключена, а не перечисляет условия.
+            return Component.translatable("sbal.err.villager_routine_disabled")
+                    .withStyle(ChatFormatting.GRAY);
+        }
+        VillagerData st = stateOf(villager);
         if (st == null) {
             return Component.translatable("bal.villager.not_ready").withStyle(ChatFormatting.RED);
         }
-        StringBuilder missing = new StringBuilder();
-        if (BalanceConfig.bool("villager_routine", "require_sleep") && !st.slept) {
-            missing.append(Component.translatable("bal.villager.need_sleep").getString()).append("; ");
-        }
-        if (BalanceConfig.bool("villager_routine", "require_work") && !st.worked) {
-            missing.append(Component.translatable("bal.villager.need_work").getString()).append("; ");
-        }
-        if (BalanceConfig.bool("villager_routine", "require_walk") && !st.walked) {
-            missing.append(Component.translatable("bal.villager.need_walk").getString()).append("; ");
-        }
-        if (BalanceConfig.bool("villager_routine", "require_social") && !st.socialized) {
-            missing.append(Component.translatable("bal.villager.need_social").getString()).append("; ");
-        }
-        if (BalanceConfig.bool("villager_routine", "require_sky") && !st.sky) {
-            missing.append(Component.translatable("bal.villager.need_sky").getString()).append("; ");
-        }
-        if (missing.isEmpty()) {
+        // Вложенные переводы соединяем компонентами (не getString) — клиент сам
+        // отрендерит их на своём языке.
+        MutableComponent missing = Component.empty();
+        boolean first = true;
+        first = appendNeed(missing, first, BalanceConfig.bool("villager_routine", "require_sleep") && !st.slept,
+                "bal.villager.need_sleep");
+        first = appendNeed(missing, first, BalanceConfig.bool("villager_routine", "require_work") && !st.worked,
+                "bal.villager.need_work");
+        first = appendNeed(missing, first, BalanceConfig.bool("villager_routine", "require_walk") && !st.walked,
+                "bal.villager.need_walk");
+        first = appendNeed(missing, first, BalanceConfig.bool("villager_routine", "require_social") && !st.socialized,
+                "bal.villager.need_social");
+        first = appendNeed(missing, first, BalanceConfig.bool("villager_routine", "require_sky") && !st.sky,
+                "bal.villager.need_sky");
+        if (first) {
             return null;
         }
-        return Component.translatable("bal.villager.restock_blocked", missing.toString())
+        return Component.translatable("bal.villager.restock_blocked", missing)
                 .withStyle(ChatFormatting.RED);
+    }
+
+    private static boolean appendNeed(MutableComponent missing, boolean first, boolean needed, String key) {
+        if (!needed) {
+            return first;
+        }
+        if (!first) {
+            missing.append(Component.literal("; "));
+        }
+        missing.append(Component.translatable(key));
+        return false;
     }
 
     private static int socialRadius() {
@@ -277,33 +320,46 @@ public final class VillagerLifeGate {
         saveNow();
     }
 
-    @SubscribeEvent
-    public void onInteract(PlayerInteractEvent.EntityInteract event) {
-        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) {
-            return;
-        }
-        Entity target = event.getTarget();
-        if (!(target instanceof Villager villager)) {
-            return;
-        }
-        if (!BalanceConfig.bool("villager_routine", "enabled")) {
-            return;
-        }
-        if (VillagerLifeGate.canRestock(villager)) {
-            return;
-        }
-        Component reason = VillagerLifeGate.missingReason(villager, (ServerPlayer) event.getEntity());
-        if (reason != null) {
-            event.getEntity().sendSystemMessage(reason);
-            event.setCanceled(true);
-        }
-    }
-
+    /**
+     * Открытие торговли НЕ блокируется: ограничен только ресток (WorkAtPoiRestockMixin),
+     * как и описано в MOD_DESCRIPTION_RU.txt. Игрок может докупить остатки предложений,
+     * новые сделки житель не получит, пока не выполнит рутину.
+     */
     @SubscribeEvent
     public void onEntityTick(EntityTickEvent.Post event) {
         Entity entity = event.getEntity();
         if (entity instanceof Villager villager) {
             tick(villager);
         }
+    }
+
+    /** Флаги умершего жителя больше не хранятся (и не пишутся в serverbalance_villager.json). */
+    @SubscribeEvent
+    public void onEntityLeaveLevel(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof Villager villager && villager.isDeadOrDying()) {
+            STATES.remove(villager.getUUID());
+        }
+    }
+
+    /** При открытии торговли с жителем — сообщить игроку, чего не хватает для рестока. */
+    @SubscribeEvent
+    public void onInteract(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (!BalanceConfig.bool("villager_routine", "enabled")) {
+            return;
+        }
+        Entity target = event.getTarget();
+        if (!(target instanceof Villager villager)) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        Component reason = missingReason(villager, player);
+        if (reason == null) {
+            return; // Все условия выполнены — торг открыт, ничего не пишем
+        }
+        player.sendSystemMessage(Component.translatable("bal.villager.trade_open", reason)
+                .withStyle(ChatFormatting.RED));
+        event.setCanceled(false);
     }
 }

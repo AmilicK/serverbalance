@@ -1,5 +1,6 @@
 package com.serverbalance;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -55,13 +56,14 @@ public class EndVoidRescueEvents {
         player.teleportTo(overworld, x, y, z,
                 java.util.Set.of(), player.getYRot(), player.getXRot(), true);
 
-        // Ломаем элитры, если надеты.
+        // Элитры не ломаются полностью — остаётся 2 прочности.
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (chest.is(Items.ELYTRA)) {
-            chest.hurtAndBreak(chest.getMaxDamage(), player.level(), player,
-                    (stack) -> {});
-            player.sendOverlayMessage(Component.translatable("bal.end_void.elytra_broken")
-                    .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+            int maxDmg = chest.getMaxDamage();
+            // Прямо устанавливаем урон, не трогая hurtAndBreak (иначе при maxDmg предмет удаляется из слота).
+            chest.set(DataComponents.DAMAGE, maxDmg - 2);
+            player.sendOverlayMessage(Component.translatable("bal.end_void.elytra_saved")
+                    .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD));
         }
 
         player.sendOverlayMessage(Component.translatable("bal.end_void.rescued")

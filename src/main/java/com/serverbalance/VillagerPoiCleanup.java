@@ -72,8 +72,11 @@ public class VillagerPoiCleanup {
         GlobalPos gp = mem.get();
         if (!gp.dimension().equals(level.dimension())) {
             // Точка в другом измерении — привязка мёртва.
-            brain.eraseMemory(type);
+            // ВАЖНО: сначала releasePoi (ванильный Villager.releasePoi сам читает
+            // адрес из памяти), и только затем стираем память — иначе освобождать
+            // будет нечего и POI останется занятым навсегда.
             villager.releasePoi(type);
+            brain.eraseMemory(type);
             return;
         }
         if (Vec3.atCenterOf(gp.pos()).distanceToSqr(villager.position()) <= radiusSq) {
@@ -86,7 +89,7 @@ public class VillagerPoiCleanup {
                 return; // путь есть и достижим — житель дойдёт сам
             }
         }
-        brain.eraseMemory(type);
         villager.releasePoi(type);
+        brain.eraseMemory(type);
     }
 }

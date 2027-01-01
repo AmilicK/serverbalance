@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
@@ -42,6 +43,9 @@ public class ChunkSpawnLimitEvents {
         if (!(entity instanceof Mob)) {
             return;
         }
+        if (entity.getType().getCategory() != MobCategory.MONSTER) {
+            return;
+        }
         if (entity.level().isClientSide()) {
             return;
         }
@@ -57,6 +61,9 @@ public class ChunkSpawnLimitEvents {
             return;
         }
         var mob = event.getEntity();
+        if (mob.getType().getCategory() != MobCategory.MONSTER) {
+            return;
+        }
         if (mob.level().isClientSide()) {
             return;
         }

@@ -1,13 +1,17 @@
 package com.serverbalance;
 
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -20,6 +24,9 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * Криперы, скелеты и зомби с шансом тянутся к ближайшему факелу (идут к нему вместо
  * обычного блуждания, когда их никто не атакует). Зомби с шансом может разломить один
  * факел за всю жизнь, если стоит в упор (уровень головы или ног) и поблизости не виден игрок.
+ *
+ * <p>Поиск ведётся только по загруженным чанкам (hasChunkAt принимает блоки и сам
+ * переводит их в чанки) и ограничен бюджетом позиций за один проход.</p>
  */
 public final class TorchMobEvents {
 
@@ -27,13 +34,20 @@ public final class TorchMobEvents {
     private static final String TAG_BREAKER = "sb_torch_breaker";
     private static final String TAG_BROKEN = "sb_torch_broken";
 
+    /** Целевые мобы: только враждебные из описания механики (не животные и не жители). */
+    private static final Set<Class<? extends Mob>> TARGET_MOBS = Set.of(
+            Zombie.class, AbstractSkeleton.class, Creeper.class);
+
+    /** Бюджет позиций за один поиск (защита от больших радиусов: 33x33x7 = 7623). */
+    private static final int MAX_SEEK_POSITIONS = 8192;
+
     public TorchMobEvents() {
     }
 
     @SubscribeEvent
     public void onEntityTick(EntityTickEvent.Post event) {
         Entity entity = event.getEntity();
-        if (!(entity instanceof Mob mob)) {
+        if (!(entity instanceof Mob mob) || !isTargetMob(mob)) {
             return;
         }
         if (entity.level().isClientSide()) {
@@ -55,6 +69,14 @@ public final class TorchMobEvents {
             }
         }
 
+        // Разлом факела — свой период, не вложенный в период поиска.
+        if (mob instanceof Zombie zombie && pd.getBoolean(TAG_BREAKER).orElse(false) && !pd.getBoolean(TAG_BROKEN).orElse(false)) {
+            int bperiod = Math.max(1, BalanceConfig.integer("torch_mobs", "break_period_ticks"));
+            if ((tick - (mob.getId() % bperiod)) % bperiod == 0) {
+                tryBreakTorch(zombie);
+            }
+        }
+
         int period = Math.max(1, BalanceConfig.integer("torch_mobs", "tick_period_ticks"));
         if ((tick - (mob.getId() % period)) % period != 0) {
             return;
@@ -63,13 +85,15 @@ public final class TorchMobEvents {
         if (pd.getBoolean(TAG_SEEKER).orElse(false) && mob.getTarget() == null) {
             seekTorch(mob);
         }
+    }
 
-        if (mob instanceof Zombie zombie && pd.getBoolean(TAG_BREAKER).orElse(false) && !pd.getBoolean(TAG_BROKEN).orElse(false)) {
-            int bperiod = Math.max(1, BalanceConfig.integer("torch_mobs", "break_period_ticks"));
-            if ((tick - (mob.getId() % bperiod)) % bperiod == 0) {
-                tryBreakTorch(zombie);
+    private static boolean isTargetMob(Mob mob) {
+        for (Class<? extends Mob> clazz : TARGET_MOBS) {
+            if (clazz.isInstance(mob)) {
+                return true;
             }
         }
+        return false;
     }
 
     private static boolean isTorch(Block block) {
@@ -90,16 +114,22 @@ public final class TorchMobEvents {
         double bestSq = radius * radius;
         BlockPos best = null;
         BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        int budget = MAX_SEEK_POSITIONS;
 
         for (int x = -(int) r; x <= r; x++) {
             int bx = x0 + x;
             for (int z = -(int) r; z <= r; z++) {
                 int bz = z0 + z;
-                // Быстрая проверка загруженности чанка
-                if (!level.hasChunkAt(bx >> 4, bz >> 4)) {
+                if (budget <= 0) {
+                    return;
+                }
+                // Быстрая проверка загруженности чанка; hasChunkAt ждёт блоки и сам
+                // переводит их в координаты чанков (двойной сдвиг bx>>4 давал чужой чанк).
+                if (!level.hasChunkAt(bx, bz)) {
                     continue;
                 }
                 for (int y = -vSpan; y <= vSpan; y++) {
+                    budget--;
                     mutable.set(bx, y0 + y, bz);
                     if (!isTorch(level.getBlockState(mutable).getBlock())) {
                         continue;
@@ -149,7 +179,7 @@ public final class TorchMobEvents {
                     continue;
                 }
                 int bz = z0 + dz;
-                if (!level.hasChunkAt(bx >> 4, bz >> 4)) {
+                if (!level.hasChunkAt(bx, bz)) {
                     continue;
                 }
                 for (int y : new int[]{feetY, headY}) {
@@ -163,7 +193,14 @@ public final class TorchMobEvents {
                     if (hdx * hdx + hdz * hdz > rsq) {
                         continue;
                     }
-                    level.destroyBlock(mutable.immutable(), true, zombie, 11);
+                    // С 95% шансом факел не дропается на землю — зомби подбирает его в руку.
+                    if (zombie.getRandom().nextDouble() < 0.95) {
+                        level.destroyBlock(mutable.immutable(), false, zombie, 11);
+                        ItemStack torch = new ItemStack(st.getBlock());
+                        zombie.setItemSlot(EquipmentSlot.MAINHAND, torch);
+                    } else {
+                        level.destroyBlock(mutable.immutable(), true, zombie, 11);
+                    }
                     zombie.getPersistentData().putBoolean(TAG_BROKEN, true);
                     return;
                 }
